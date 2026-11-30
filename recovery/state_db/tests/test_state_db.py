@@ -61,3 +61,22 @@ def test_seq_at_maps_wall_time_to_the_last_step(store):
     assert store.seq_at("ep1", times[call]) == call
     assert store.seq_at("ep1", times[start] - 1) is None
     assert store.seq_at("ep1", times[reply] + 60) == reply
+
+
+def test_a_call_that_left_the_ledger_unchanged_needs_no_snapshot(store):
+    start, _, call, _ = run_episode(store, "ep1")
+    read = store.record_tool_call("ep1", {"call_index": 1, "tool": "get_balance"}, None)
+    assert store.ledger_at("ep1", read) == store.ledger_at("ep1", call)  # the latest snapshot
+    assert store._db.execute("SELECT COUNT(*) FROM accounts WHERE seq = ?", (read,)).fetchone()[0] == 0
+    assert store.delete_after("ep1", start) == 4
+    assert store.ledger_at("ep1", 10**9)["accounts"][0]["balance_cents"] == 1000
+
+
+def test_wal_mode_and_episode_indexes(tmp_path):
+    store = StateStore(tmp_path / "state.db")
+    assert store._db.execute("PRAGMA journal_mode").fetchone()[0] == "wal"
+    indexes = {name for (name,) in store._db.execute("SELECT name FROM sqlite_master WHERE type = 'index'")}
+    assert {"messages_by_episode", "tool_calls_by_episode", "accounts_by_episode", "transactions_by_episode"} <= indexes
+    store.start_episode("ep1", ledger(1000))
+    store.close()
+    assert not (tmp_path / "state.db-wal").exists()  # close folds the WAL back into the one file

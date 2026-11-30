@@ -98,3 +98,9 @@ def test_rollback_against_a_real_state_store(tmp_path):
     assert result.ledger["accounts"][0]["balance_cents"] == 1000 and result.deleted_steps == 1
     assert store.tool_calls_at("ep", 10**9) == []
     store.close()
+
+
+def test_rollback_can_skip_reading_the_conversation_back():
+    store = FakeStore()
+    result = rollback(store, "ep1", 7, with_messages=False)
+    assert result.messages == [] and result.ledger["accounts"][0]["balance_cents"] == 1000

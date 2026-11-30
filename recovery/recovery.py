@@ -106,7 +106,10 @@ class Rollback:
     deleted_steps: int
 
 
-def rollback(store: StateStore, episode_id: str, to_seq: int) -> Rollback:
-    """Delete everything ``episode_id`` recorded after step ``to_seq`` and return its state as of that step."""
+def rollback(store: StateStore, episode_id: str, to_seq: int, with_messages: bool = True) -> Rollback:
+    """Delete everything ``episode_id`` recorded after step ``to_seq`` and return its state as of that step.
+    ``with_messages=False`` skips reading the conversation back (``messages`` is then empty), for a caller
+    that still holds it."""
     deleted = store.delete_after(episode_id, to_seq)
-    return Rollback(store.ledger_at(episode_id, to_seq), store.messages_at(episode_id, to_seq), deleted)
+    messages = store.messages_at(episode_id, to_seq) if with_messages else []
+    return Rollback(store.ledger_at(episode_id, to_seq), messages, deleted)

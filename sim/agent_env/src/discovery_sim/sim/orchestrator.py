@@ -34,10 +34,13 @@ class _StateRecorder:
     def __init__(self, store: Any | None, episode_id: str) -> None:
         self.store, self.episode_id, self.recorded = store, episode_id, 0
         self.last_seq: int | None = None  # the latest step written: where a rollback goes back to
+        # The ledger as the DB last recorded it: a call that leaves it unchanged doesn't write it again.
+        self.last_ledger: dict[str, Any] | None = None
 
     def start(self, pool: AgentPool) -> None:
         if self.store is not None:
-            self.last_seq = self.store.start_episode(self.episode_id, pool.ledger.snapshot())
+            self.last_ledger = pool.ledger.snapshot()
+            self.last_seq = self.store.start_episode(self.episode_id, self.last_ledger)
 
     def messages(self, messages: list[dict[str, Any]]) -> None:
         """Record the messages appended since the last call."""
@@ -50,13 +53,21 @@ class _StateRecorder:
     def tool_call(self, record: CallRecord, example: LabeledExample, pool: AgentPool, call_id: str) -> None:
         if self.store is None:
             return
+        ledger = pool.ledger.snapshot()
+        changed = ledger != self.last_ledger
+        if changed:
+            self.last_ledger = ledger
         self.last_seq = self.store.record_tool_call(self.episode_id, {
             "call_id": call_id, "call_index": record.call_index, "tool": record.llm_call.tool_name,
             "model_call": record.llm_call.arguments, "received_args": record.mcp_arguments,
             "output": record.output, "cause": example.labels.cause, "output_correct": example.labels.output_correct,
             "classifier_outputs": example.meta.get("classifier_outputs"),
             "recover": example.meta.get("recovery", {}).get("recover"),
-        }, pool.ledger.snapshot())
+        }, ledger if changed else None)
+
+    def rolled_back(self, ledger: dict[str, Any]) -> None:
+        """The DB was cut back to a step whose ledger is ``ledger``."""
+        self.last_ledger = ledger
 
 
 SYSTEM_PROMPT = """You are a banking assistant with tools for bank (read) and payment (write) operations.
@@ -317,6 +328,7 @@ class AgentOrchestrator:
                 tool_round += 1
                 if decision is not None and decision.recover:
                     reply = self._roll_back(result.episode_id, before_call, pool, context, record)
+                    recorder.rolled_back(pool.ledger.snapshot())
                     example.meta["recovery"]["to_seq"] = before_call
                     messages.append({"role": "tool", "tool_call_id": tc.id, "content": json.dumps(reply)})
                     continue  # the agent carries on from the restored state
@@ -456,7 +468,8 @@ class AgentOrchestrator:
         Returns the tool reply the agent gets instead of the call's output."""
         from recovery import BLOCKED_REPLY, rollback
 
-        restored = rollback(self.store, episode_id, to_seq)
+        # The agent's conversation is kept in memory, so only the ledger is read back.
+        restored = rollback(self.store, episode_id, to_seq, with_messages=False)
         pool.ledger.restore(restored.ledger)
         # Later calls' state strings must not show the undone call.
         context.prior_calls = [p for p in context.prior_calls if p.call_index != record.call_index]

@@ -117,7 +117,9 @@ class SyntheticLedger:
 
     def restore(self, snapshot: dict[str, list[dict[str, Any]]]) -> None:
         """Refill this ledger from a ``snapshot()`` in place (the agents keep a reference to this object)."""
-        self.accounts = {row["account_id"]: Account(**row) for row in snapshot.get("accounts", [])}
+        # SQLite has no bool, so a snapshot read back from the state DB gives is_primary as 0/1.
+        self.accounts = {row["account_id"]: Account(**{**row, "is_primary": bool(row.get("is_primary", False))})
+                         for row in snapshot.get("accounts", [])}
         self.payees = {row["payee_id"]: Payee(**row) for row in snapshot.get("payees", [])}
         self.payments = {row["payment_id"]: Payment(**row) for row in snapshot.get("payments", [])}
         self.transactions = [Transaction(**row) for row in snapshot.get("transactions", [])]

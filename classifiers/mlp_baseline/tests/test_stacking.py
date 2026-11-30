@@ -81,3 +81,11 @@ def test_save_load_roundtrip_preserves_predictions_and_frozen_base(tmp_path):
     np.testing.assert_allclose(before[1], after[1], atol=1e-6, rtol=1e-6)
     assert {path.name: hashlib.sha256(path.read_bytes()).hexdigest()
             for path in REAL_CHECKPOINT.iterdir()} == frozen_bytes
+
+
+def test_relative_base_checkpoint_resolves_from_the_project_folder(tmp_path, monkeypatch):
+    from mlp_baseline.stacking import PROJECT_ROOT, _base_checkpoint_path
+    monkeypatch.chdir(tmp_path)  # e.g. the simulator, which runs from sim/agent_env
+    relative = "experiments/injection/seed42/model"
+    assert _base_checkpoint_path(relative) == PROJECT_ROOT / relative == REAL_CHECKPOINT
+    assert _base_checkpoint_path(str(REAL_CHECKPOINT)) == REAL_CHECKPOINT  # absolute: unchanged

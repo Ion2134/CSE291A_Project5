@@ -505,7 +505,7 @@ def _open_state_db(out_dir: Path):
         from state_db import StateStore
     except ImportError as exc:
         raise SystemExit("--state-db needs the state_db package: from sim/agent_env, .venv/bin/pip install -e ../../recovery/state_db") from exc
-    for name in ("state.db",):
+    for name in ("state.db", "state.db-wal", "state.db-shm"):  # WAL mode leaves the last two while open
         (out_dir / name).unlink(missing_ok=True)  # a rerun into the same folder starts a new record
     return StateStore(out_dir / "state.db")
 

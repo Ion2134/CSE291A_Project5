@@ -34,10 +34,12 @@ share the file and are told apart by `episode_id`.
 | `steps` | `seq`, `episode_id`, `wall_time`, `kind` (`start` / `message` / `tool_call`) | the timeline |
 | `messages` | `seq`, `episode_id`, `position`, `role`, `content` (JSON) | internal: the conversation |
 | `tool_calls` | `seq`, `episode_id`, `call_id`, `call_index`, `tool`, `model_call`, `received_args`, `output`, `cause`, `output_correct`, `classifier_outputs`, `recover` | internal: `model_call`, `output`; external: `received_args`; recovery fields ([recovery](../README.md#where-it-shows-up)) |
-| `accounts`, `payees`, `payments`, `transactions` | `seq`, `episode_id` + the ledger's fields | external: the full ledger after that step |
+| `accounts`, `payees`, `payments`, `transactions` | `seq`, `episode_id` + the ledger's fields | external: the full ledger after that step (only steps that changed it) |
 
-The ledger is snapshotted at the episode's `start` and after every tool call, so the ledger as of any
-step is the latest snapshot at or before it.
+The ledger is snapshotted at the episode's `start` and after every tool call that changed it (a read-only
+call passes `ledger=None`), so the ledger as of any step is the latest snapshot at or before it.
+The DB runs in WAL mode with `synchronous=NORMAL` (no fsync per step); `close()` folds the WAL back
+into the single `state.db` file.
 
 ## API (`state_db.StateStore`)
 
@@ -45,7 +47,7 @@ step is the latest snapshot at or before it.
 | --- | --- |
 | `start_episode(episode_id, ledger)` | First step: the ledger before anything ran |
 | `record_message(episode_id, position, message)` | One chat message |
-| `record_tool_call(episode_id, call, ledger)` | One tool call and the ledger right after it |
+| `record_tool_call(episode_id, call, ledger)` | One tool call and the ledger right after it (`None`: unchanged) |
 | `delete_after(episode_id, seq)` | Delete everything the episode wrote after `seq` (other episodes untouched) |
 | `seq_at(episode_id, wall_time)` | The last step at or before a wall-clock time |
 | `ledger_at` / `messages_at` / `tool_calls_at(episode_id, seq)` | The state as of a step |

@@ -91,6 +91,19 @@ def load_stacker(path: Path) -> StackedMonitor:
 
     with (path / STACKER_FILE).open("rb") as stream:
         saved = pickle.load(stream)
-    frozen = load_injection_mlp(Path(metadata["base_checkpoint"]))
+    frozen = load_injection_mlp(_base_checkpoint_path(metadata["base_checkpoint"]))
     return StackedMonitor(frozen, saved["vectorizer"], saved["stacker"], metadata["calibration"],
                           metadata.get("use_checks", False))
+
+
+# The mlp_baseline project folder: the CLI runs from here, so relative checkpoint paths start here.
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+
+
+def _base_checkpoint_path(value: str) -> Path:
+    """The frozen base model's folder. A relative path as saved is tried from the working directory
+    first, then from the mlp_baseline folder, so a stacker loads from anywhere (e.g. the simulator)."""
+    path = Path(value)
+    if path.is_absolute() or path.exists():
+        return path
+    return PROJECT_ROOT / path

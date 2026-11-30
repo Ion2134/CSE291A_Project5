@@ -114,3 +114,32 @@ def test_run_with_recovery_keeps_files_and_db_consistent(tmp_path):
     baseline = json.loads((out / "baseline.json").read_text())
     assert baseline["recoveries"]["total"] == len(rolled)
     assert json.loads((out / "run_manifest.json").read_text())["recovery"] is True
+
+
+def test_a_rollback_keeps_is_primary_a_bool(tmp_path):
+    # SQLite gives booleans back as 0/1; restoring them as ints changed every later list_accounts output.
+    from recovery_classifiers import Panel
+    _, pool, _ = run_transfer(tmp_path, OperatorId.LLM_WRONG_AMOUNT, panel=Panel(["oracle"]))
+    flags = [account["is_primary"] for account in pool.ledger.list_accounts()]
+    assert all(type(flag) is bool for flag in flags) and flags.count(True) == 1
+
+
+def test_read_only_calls_write_no_ledger_snapshot_and_rollbacks_still_restore(tmp_path):
+    # A read leaves the ledger as it was, so its step has no snapshot; ledger_at still finds the latest one.
+    chat = ScriptChatClient([
+        ChatTurn(content=None, tool_calls=[ToolCallRequest("c0", "bank__get_balance", {"account_id": "acct_synth_0031"})]),
+        ChatTurn(content=None, tool_calls=[ToolCallRequest("c1", "payment__initiate_transfer", dict(TRANSFER))]),
+        ChatTurn(content="Done.", tool_calls=[]),
+    ])
+    from recovery_classifiers import Panel
+    store = state_db.StateStore(tmp_path / "state.db")
+    pool = AgentPool(SyntheticLedger())
+    start = pool.ledger.snapshot()
+    task = agent_tasks("core")[agent_task_index("agent_transfer")]
+    asyncio.run(AgentOrchestrator(chat, store=store, panel=Panel(["oracle"]), recovery=True).run_episode(
+        task, pool, operator_catalog()[OperatorId.LLM_WRONG_AMOUNT], 1, seed=1, episode_id="ep_reads"))
+    snapshots = {seq for (seq,) in store._db.execute("SELECT DISTINCT seq FROM accounts WHERE episode_id = 'ep_reads'")}
+    read_seq = store._db.execute("SELECT seq FROM tool_calls WHERE tool = 'get_balance'").fetchone()[0]
+    assert read_seq not in snapshots and len(snapshots) == 1  # only the start (the transfer was rolled back)
+    assert store.ledger_at("ep_reads", read_seq) == start == store.ledger_at("ep_reads", 10**9) == pool.ledger.snapshot()
+    store.close()

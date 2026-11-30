@@ -2,7 +2,8 @@
 
 Every write is a *step* with a run-wide ``seq`` (exact order, never ties) and a ``wall_time``. Each
 step stores what changed: a conversation message, a tool call (internal: what the model sent and what
-came back; external: what the tool received), and a full snapshot of the ledger after it.
+came back; external: what the tool received), and a full snapshot of the ledger after it when the call
+changed it (``ledger_at`` returns the latest snapshot, so an unchanged ledger need not be written again).
 ``delete_after`` removes everything an episode did after a given step, which is what recovery will use.
 
 The DB is the *current* state and may be cut back. The full history of a run lives in the telemetry
@@ -50,6 +51,8 @@ CREATE TABLE IF NOT EXISTS tool_calls (
 {"".join(f"CREATE TABLE IF NOT EXISTS {table} (seq INTEGER NOT NULL, episode_id TEXT NOT NULL, {', '.join(columns)});"
          for table, columns in LEDGER_TABLES.items())}
 CREATE INDEX IF NOT EXISTS steps_by_episode ON steps (episode_id, seq);
+{"".join(f"CREATE INDEX IF NOT EXISTS {table}_by_episode ON {table} (episode_id, seq);"
+         for table in ("messages", "tool_calls", *LEDGER_TABLES))}
 """
 DATA_TABLES = ("messages", "tool_calls", *LEDGER_TABLES)
 
@@ -61,6 +64,10 @@ class StateStore:
         self.path = Path(path)
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self._db = sqlite3.connect(self.path)
+        # One transaction per step: WAL with NORMAL sync avoids an fsync per write and is still safe if the
+        # process crashes. close() checkpoints the WAL back into the single .db file.
+        self._db.execute("PRAGMA journal_mode=WAL")
+        self._db.execute("PRAGMA synchronous=NORMAL")
         self._db.executescript(SCHEMA)
 
     def close(self) -> None:
@@ -83,15 +90,17 @@ class StateStore:
                              (seq, episode_id, position, message.get("role"), _dump(message)))
         return seq
 
-    def record_tool_call(self, episode_id: str, call: dict, ledger: dict) -> int:
-        """One tool call (keys from ``TOOL_CALL_COLUMNS``) and the ledger right after it."""
+    def record_tool_call(self, episode_id: str, call: dict, ledger: dict | None) -> int:
+        """One tool call (keys from ``TOOL_CALL_COLUMNS``) and the ledger right after it; ``None`` when the
+        call left the ledger as the last snapshot had it (``ledger_at`` then returns that snapshot)."""
         values = [_dump(call.get(column)) if column in _JSON_COLUMNS else call.get(column)
                   for column in TOOL_CALL_COLUMNS]
         with self._db:
             seq = self._step(episode_id, "tool_call")
             self._db.execute(f"INSERT INTO tool_calls VALUES (?, ?, {', '.join('?' * len(values))})",
                              (seq, episode_id, *values))
-            self._write_ledger(seq, episode_id, ledger)
+            if ledger is not None:
+                self._write_ledger(seq, episode_id, ledger)
         return seq
 
     def delete_after(self, episode_id: str, seq: int) -> int:

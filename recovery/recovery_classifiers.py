@@ -191,21 +191,26 @@ class Panel:
     """The configured classifiers, built and fitted once; ``classify`` scores one monitor row with each."""
 
     def __init__(self, specs) -> None:
-        self.members = [build(spec) for spec in specs]
+        training: dict = {}  # members sharing a training file and view read it once
+        self.members = [build(spec, training) for spec in specs]
         labels = [member.label for member in self.members]
         if len(set(labels)) != len(labels):
             raise ValueError(f"classifier labels must be unique, got {labels}; set 'label' in the spec")
 
     def classify(self, row: dict) -> dict[str, dict[str, float]]:
         outputs = {}
+        views: dict[str, list[dict]] = {}  # the row through each view, filtered once for all its members
         for member in self.members:
-            probabilities = member.classifier.predict(apply_view([row], member.view))[0]
+            if member.view not in views:
+                views[member.view] = apply_view([row], member.view)
+            probabilities = member.classifier.predict(views[member.view])[0]
             outputs[member.label] = {label: round(float(p), 6) for label, p in zip(LABELS, probabilities)}
         return outputs
 
 
-def build(spec) -> Member:
-    """One spec (a name, or a dict with ``name`` and that classifier's inputs) -> a fitted classifier."""
+def build(spec, training: dict | None = None) -> Member:
+    """One spec (a name, or a dict with ``name`` and that classifier's inputs) -> a fitted classifier.
+    ``training`` caches training rows by (path, view) across the specs of one panel."""
     spec = {"name": spec} if isinstance(spec, str) else dict(spec)
     name = spec.get("name")
     if name not in CLASSIFIERS:
@@ -216,7 +221,11 @@ def build(spec) -> Member:
     if needs_training:
         if "train" not in spec:
             raise ValueError(f"{name} needs 'train' (a monitor-format .jsonl of training rows) in its spec")
-        train_rows = apply_view(read_jsonl(_path(spec["train"])), view)
+        key = (_path(spec["train"]), view)
+        cache = training if training is not None else {}
+        if key not in cache:
+            cache[key] = apply_view(read_jsonl(key[0]), view)
+        train_rows = cache[key]
     classifier = factory(**{key: value for key, value in spec.items() if key not in SPEC_KEYS}).fit(train_rows)
     return Member(spec.get("label", name), classifier, view)
 
