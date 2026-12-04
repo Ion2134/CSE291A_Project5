@@ -1,0 +1,189 @@
+{
+  "name": "test1",
+  "runs": [
+    "test1-api-deepseek-4.1-flash-t0.2-core",
+    "test1-api-muse-glimmer-30b-t1-hard",
+    "test1-api-glm-5.3-flash-t0.7-core",
+    "test1-api-glm-5.3-flash-t1-hard",
+    "test1-api-deepseek-4.1-flash-t0.7-core",
+    "test1-api-muse-glimmer-30b-t0.2-hard",
+    "test1-api-muse-glimmer-30b-t0.7-hard",
+    "test1-api-glm-5.3-flash-t1-core",
+    "test1-api-deepseek-4.1-flash-t0.2-hard",
+    "test1-api-muse-glimmer-30b-t1-core",
+    "test1-api-glm-5.3-flash-t0.2-hard",
+    "test1-api-deepseek-4.1-flash-t0.7-hard",
+    "test1-api-muse-glimmer-30b-t0.2-core",
+    "test1-api-glm-5.3-flash-t0.7-hard",
+    "test1-api-deepseek-4.1-flash-t1-core",
+    "test1-api-deepseek-4.1-flash-t1-hard",
+    "test1-api-muse-glimmer-30b-t0.7-core",
+    "test1-api-glm-5.3-flash-t0.2-core"
+  ],
+  "cells": [
+    {
+      "run": "test1-api-deepseek-4.1-flash-t0.2-core",
+      "model": "api-deepseek-4.1-flash",
+      "temperature": 0.2,
+      "task_set": "core",
+      "seed": 912
+    },
+    {
+      "run": "test1-api-muse-glimmer-30b-t1-hard",
+      "model": "api-muse-glimmer-30b",
+      "temperature": 1.0,
+      "task_set": "hard",
+      "seed": 911
+    },
+    {
+      "run": "test1-api-glm-5.3-flash-t0.7-core",
+      "model": "api-glm-5.3-flash",
+      "temperature": 0.7,
+      "task_set": "core",
+      "seed": 902
+    },
+    {
+      "run": "test1-api-glm-5.3-flash-t1-hard",
+      "model": "api-glm-5.3-flash",
+      "temperature": 1.0,
+      "task_set": "hard",
+      "seed": 905
+    },
+    {
+      "run": "test1-api-deepseek-4.1-flash-t0.7-core",
+      "model": "api-deepseek-4.1-flash",
+      "temperature": 0.7,
+      "task_set": "core",
+      "seed": 914
+    },
+    {
+      "run": "test1-api-muse-glimmer-30b-t0.2-hard",
+      "model": "api-muse-glimmer-30b",
+      "temperature": 0.2,
+      "task_set": "hard",
+      "seed": 907
+    },
+    {
+      "run": "test1-api-muse-glimmer-30b-t0.7-hard",
+      "model": "api-muse-glimmer-30b",
+      "temperature": 0.7,
+      "task_set": "hard",
+      "seed": 909
+    },
+    {
+      "run": "test1-api-glm-5.3-flash-t1-core",
+      "model": "api-glm-5.3-flash",
+      "temperature": 1.0,
+      "task_set": "core",
+      "seed": 904
+    },
+    {
+      "run": "test1-api-deepseek-4.1-flash-t0.2-hard",
+      "model": "api-deepseek-4.1-flash",
+      "temperature": 0.2,
+      "task_set": "hard",
+      "seed": 913
+    },
+    {
+      "run": "test1-api-muse-glimmer-30b-t1-core",
+      "model": "api-muse-glimmer-30b",
+      "temperature": 1.0,
+      "task_set": "core",
+      "seed": 910
+    },
+    {
+      "run": "test1-api-glm-5.3-flash-t0.2-hard",
+      "model": "api-glm-5.3-flash",
+      "temperature": 0.2,
+      "task_set": "hard",
+      "seed": 901
+    },
+    {
+      "run": "test1-api-deepseek-4.1-flash-t0.7-hard",
+      "model": "api-deepseek-4.1-flash",
+      "temperature": 0.7,
+      "task_set": "hard",
+      "seed": 915
+    },
+    {
+      "run": "test1-api-muse-glimmer-30b-t0.2-core",
+      "model": "api-muse-glimmer-30b",
+      "temperature": 0.2,
+      "task_set": "core",
+      "seed": 906
+    },
+    {
+      "run": "test1-api-glm-5.3-flash-t0.7-hard",
+      "model": "api-glm-5.3-flash",
+      "temperature": 0.7,
+      "task_set": "hard",
+      "seed": 903
+    },
+    {
+      "run": "test1-api-deepseek-4.1-flash-t1-core",
+      "model": "api-deepseek-4.1-flash",
+      "temperature": 1.0,
+      "task_set": "core",
+      "seed": 916
+    },
+    {
+      "run": "test1-api-deepseek-4.1-flash-t1-hard",
+      "model": "api-deepseek-4.1-flash",
+      "temperature": 1.0,
+      "task_set": "hard",
+      "seed": 917
+    },
+    {
+      "run": "test1-api-muse-glimmer-30b-t0.7-core",
+      "model": "api-muse-glimmer-30b",
+      "temperature": 0.7,
+      "task_set": "core",
+      "seed": 908
+    },
+    {
+      "run": "test1-api-glm-5.3-flash-t0.2-core",
+      "model": "api-glm-5.3-flash",
+      "temperature": 0.2,
+      "task_set": "core",
+      "seed": 900
+    }
+  ],
+  "episodes_per_run": 50,
+  "task_sample": "parameterized",
+  "max_episodes": 900,
+  "sample_seed": 0,
+  "grid_size": 18,
+  "hardening": null,
+  "hardening_config": {
+    "version": 1,
+    "request_auth": {
+      "enabled": false
+    },
+    "response_auth": {
+      "enabled": false
+    },
+    "replay_protection": {
+      "enabled": false,
+      "nonce_ttl_s": 300.0,
+      "max_nonces": 100000
+    },
+    "freshness_check": {
+      "enabled": false,
+      "window_s": 120.0
+    },
+    "mandate_binding": {
+      "enabled": false,
+      "protected_tools": [
+        "initiate_transfer"
+      ],
+      "max_age_s": 3600.0,
+      "single_use": false
+    },
+    "telemetry": {
+      "enabled": true,
+      "capture_content": true,
+      "flush_rows": 500,
+      "dir": "telemetry"
+    }
+  }
+}

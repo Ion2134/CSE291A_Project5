@@ -1,0 +1,54 @@
+{
+  "seed": 911,
+  "episodes": 50,
+  "mode": "agent",
+  "model": "api-muse-glimmer-30b",
+  "models": [
+    "api-muse-glimmer-30b"
+  ],
+  "max_agent_steps": 8,
+  "multi_step": true,
+  "llm_samples": 0,
+  "concurrency": 2,
+  "temperature": 1.0,
+  "task_set": "hard",
+  "task_sample": "parameterized",
+  "task_count": null,
+  "operators": null,
+  "operator_weights": null,
+  "hardening": {
+    "version": 1,
+    "request_auth": {
+      "enabled": false
+    },
+    "response_auth": {
+      "enabled": false
+    },
+    "replay_protection": {
+      "enabled": false,
+      "nonce_ttl_s": 300.0,
+      "max_nonces": 100000
+    },
+    "freshness_check": {
+      "enabled": false,
+      "window_s": 120.0
+    },
+    "mandate_binding": {
+      "enabled": false,
+      "protected_tools": [
+        "initiate_transfer"
+      ],
+      "max_age_s": 3600.0,
+      "single_use": false
+    },
+    "telemetry": {
+      "enabled": true,
+      "capture_content": true,
+      "flush_rows": 500,
+      "dir": "telemetry"
+    }
+  },
+  "hardening_key": null,
+  "telemetry_dir": "/Users/nishanth/Code/ucsd/cse291a/CSE291A_Project5/sim/agent_env/data/tests/test1-api-muse-glimmer-30b-t1-hard/telemetry",
+  "out_dir": "/Users/nishanth/Code/ucsd/cse291a/CSE291A_Project5/sim/agent_env/data/tests/test1-api-muse-glimmer-30b-t1-hard"
+}

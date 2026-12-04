@@ -1,0 +1,14 @@
+{
+  "name": "test1",
+  "models": ["api-glm-5.3-flash", "api-muse-glimmer-30b", "api-deepseek-4.1-flash"],
+  "temperatures": [0.2, 0.7, 1.0],
+  "task_sets": ["core", "hard"],
+  "task_sample": "parameterized",
+  "episodes": 50,
+  "max_episodes": 900,
+  "sample_seed": 0,
+  "base_seed": 900,
+  "backend": "triton",
+  "concurrency": 2,
+  "runs_dir": "data/tests"
+}
