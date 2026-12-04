@@ -73,6 +73,22 @@ JSON list. Each entry is a name, or a dict with the name and its inputs:
 
 Classifiers are built and fitted once per run, before the first episode.
 
+### Pretrained classifiers
+
+Training isn't part of a run's cost, so train once and load the result. `pretrain` fits every spec that
+needs training, saves each one to `<out>/<label>.pkl` (with its training file's SHA-256 and library
+versions), and prints the specs to run with:
+
+```bash
+recovery/.venv/bin/python recovery/recovery_classifiers.py pretrain \
+  --specs '["rules", {"name": "logreg_checks", "train": "sim/testing/results/agent-v8-logreg/data/p42/f0/train.jsonl"}]' \
+  --out recovery/models/agent-v8-p42-f0
+# -> ["rules", {"name": "logreg_checks", "pretrained": "recovery/models/agent-v8-p42-f0/logreg_checks.pkl"}]
+```
+
+A `"pretrained"` spec reads no training rows and fits nothing, and its predictions are identical to the
+freshly trained model's. Load the files with the same scikit-learn version that saved them.
+
 ### The vote
 
 A classifier **flags** a call when its most likely cause is `agent` or `adversary`. The vote says
@@ -124,7 +140,32 @@ returns the ledger and conversation as of `to_seq`. In `agent_env`:
 | `state.db` → `tool_calls` | `classifier_outputs`, `recover`, `call_id`; rolled-back calls are deleted (it holds the current state) |
 | telemetry | the span is kept (it's the history), with `discovery_sim.recovery.rolled_back` and `.reason` |
 | `baseline.json` → `recoveries` | rollbacks in total, and decisions counted by reason (with `--recovery`) |
-| `run_manifest.json` | `recovery_classifiers` (the specs), `recovery`, `max_recoveries` |
+| `run_manifest.json` | `recovery_classifiers` (the specs), `recovery`, `max_recoveries` (and `overhead` with `--overhead`) |
+| `baseline.json` → `overhead` | with `--overhead`: time and space per enabled feature, and the total ([below](#run-overhead---overhead)) |
 | `task_correct` | judged on the calls that stand: rolled-back calls' labels don't count, and the final ledger must satisfy the task |
 
 To join a DB row to its telemetry span, use `(episode_id, call_id)`; `call_id` is the span's `gen_ai.tool.call.id`.
+
+## Run overhead (`--overhead`)
+
+`--overhead` (or `"overhead": true` in a batch config) adds an `overhead` block to `baseline.json`. It covers
+only the features the run turned on:
+
+| Feature | Time measured | Space measured |
+| --- | --- | --- |
+| `request_auth`, `response_auth`, `replay_protection`, `freshness_check`, `mandate_binding` | each setting's own checks, agent and tool side (`mcp_hardening`'s stage timer) | the per-call `meta.hardening` record, counted once under the first enabled setting |
+| `telemetry` | not separable | the telemetry folder |
+| `state_db` | every write to `state.db` | `state.db`, and how many ledger snapshots were skipped |
+| `classifiers` | each vote (and `by_label`) | the fitted models' size (`model_bytes`), and `meta.classifier_outputs` |
+| `recovery` | each decision and rollback | `meta.recovery`, and the number of rollbacks |
+
+Each time is `{n, mean_ms, p95_ms, total_ms}`. `total` combines everything into two fields:
+`time_ms` (every feature's per-call time) and `space_bytes` (disk, model size and the bytes the
+features add to `examples.jsonl`). `reference` gives context that isn't counted as overhead: the LLM
+turns' latency, the process's peak memory, and `classifier_startup`: building the panel once
+(mostly importing scikit-learn; training too if the models weren't pretrained) and the memory that added.
+Startup is paid once per process whatever the run does, so it isn't overhead.
+
+Timing is `time.perf_counter()` around code that runs anyway, so the flag doesn't change any decision or
+output. With `--concurrency` above 1 the feature times stay exact (those steps don't wait on anything), but
+`reference.llm` includes time spent waiting on other episodes.

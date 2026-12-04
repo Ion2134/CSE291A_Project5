@@ -26,37 +26,47 @@ from discovery_sim.sim.types import (
     ToolCall,
 )
 from discovery_sim.sim.operators import operator_catalog
+from discovery_sim.sim.overhead import CLASSIFIER_PREFIX, LLM, NO_OVERHEAD, Overhead
 
 
 class _StateRecorder:
     """Writes one episode's steps to a ``state_db.StateStore``; does nothing when there is no store."""
 
-    def __init__(self, store: Any | None, episode_id: str) -> None:
+    def __init__(self, store: Any | None, episode_id: str, overhead: Overhead = NO_OVERHEAD) -> None:
         self.store, self.episode_id, self.recorded = store, episode_id, 0
+        self.overhead = overhead  # times the writes under "state_db" (``--overhead``)
         self.last_seq: int | None = None  # the latest step written: where a rollback goes back to
         # The ledger as the DB last recorded it: a call that leaves it unchanged doesn't write it again.
         self.last_ledger: dict[str, Any] | None = None
 
     def start(self, pool: AgentPool) -> None:
         if self.store is not None:
-            self.last_ledger = pool.ledger.snapshot()
-            self.last_seq = self.store.start_episode(self.episode_id, self.last_ledger)
+            with self.overhead.timed("state_db"):
+                self.last_ledger = pool.ledger.snapshot()
+                self.last_seq = self.store.start_episode(self.episode_id, self.last_ledger)
 
     def messages(self, messages: list[dict[str, Any]]) -> None:
         """Record the messages appended since the last call."""
-        if self.store is None:
+        if self.store is None or self.recorded == len(messages):
             return
-        for position in range(self.recorded, len(messages)):
-            self.last_seq = self.store.record_message(self.episode_id, position, messages[position])
+        with self.overhead.timed("state_db"):
+            for position in range(self.recorded, len(messages)):
+                self.last_seq = self.store.record_message(self.episode_id, position, messages[position])
         self.recorded = len(messages)
 
     def tool_call(self, record: CallRecord, example: LabeledExample, pool: AgentPool, call_id: str) -> None:
         if self.store is None:
             return
+        with self.overhead.timed("state_db"):
+            self._tool_call(record, example, pool, call_id)
+
+    def _tool_call(self, record: CallRecord, example: LabeledExample, pool: AgentPool, call_id: str) -> None:
         ledger = pool.ledger.snapshot()
         changed = ledger != self.last_ledger
         if changed:
             self.last_ledger = ledger
+        else:
+            self.overhead.count("state_db.snapshots_skipped")
         self.last_seq = self.store.record_tool_call(self.episode_id, {
             "call_id": call_id, "call_index": record.call_index, "tool": record.llm_call.tool_name,
             "model_call": record.llm_call.arguments, "received_args": record.mcp_arguments,
@@ -115,6 +125,7 @@ class AgentOrchestrator:
         recovery: bool = False,
         max_recoveries: int = 2,
         retry_refused: bool = False,
+        overhead: Overhead = NO_OVERHEAD,
     ) -> None:
         if recovery and store is None:
             raise ValueError("recovery needs a state store (state_db) to roll back to")
@@ -129,6 +140,8 @@ class AgentOrchestrator:
         self.max_recoveries = max_recoveries
         # Let the agent try again when the user's mandate refused its own signed call (not tampering).
         self.retry_refused = retry_refused
+        # Times the LLM turns (reference), state DB, classifiers and recovery when ``--overhead`` is on.
+        self.overhead = overhead
         self.tools = all_openai_tools()
         # Turn-level OTel GenAI spans; a disabled instance records nothing.
         self.telemetry = telemetry or GenAITelemetry(TelemetryConfig(enabled=False))
@@ -202,7 +215,7 @@ class AgentOrchestrator:
         if episode_id is not None:
             # Set before the state recorder starts so state.db, run files and telemetry share one id.
             result.episode_id = episode_id
-        recorder = _StateRecorder(self.store, result.episode_id)
+        recorder = _StateRecorder(self.store, result.episode_id, self.overhead)
         recorder.start(pool)
         recorder.messages(messages)
         policy = None
@@ -220,7 +233,8 @@ class AgentOrchestrator:
                 input_messages=messages if tel.capture_content else None,
                 attributes={semconv.SIM_STEP: step},
             ) as chat_span:
-                turn = await self.chat.complete(messages, self.tools)
+                with self.overhead.timed(LLM):
+                    turn = await self.chat.complete(messages, self.tools)
                 tel.end_chat(chat_span, response=turn.raw, output_message=_assistant_output(turn), error=turn.error)
             if turn.error:
                 result.failure_call_index = tool_round
@@ -327,8 +341,10 @@ class AgentOrchestrator:
                 recorder.tool_call(record, example, pool, tc.id)
                 tool_round += 1
                 if decision is not None and decision.recover:
-                    reply = self._roll_back(result.episode_id, before_call, pool, context, record)
-                    recorder.rolled_back(pool.ledger.snapshot())
+                    with self.overhead.timed("recovery"):
+                        reply = self._roll_back(result.episode_id, before_call, pool, context, record)
+                        recorder.rolled_back(pool.ledger.snapshot())
+                    self.overhead.count("recovery.rollbacks")
                     example.meta["recovery"]["to_seq"] = before_call
                     messages.append({"role": "tool", "tool_call_id": tc.id, "content": json.dumps(reply)})
                     continue  # the agent carries on from the restored state
@@ -453,6 +469,10 @@ class AgentOrchestrator:
         """Apply the recovery rules (../../recovery) to one call; records the outcome in its meta."""
         if policy is None:
             return None
+        with self.overhead.timed("recovery"):
+            return self._decide(policy, record, example)
+
+    def _decide(self, policy: Any, record: CallRecord, example: LabeledExample) -> Any:
         stage = record.hardening.get("failure_stage") if record.hardening.get("failure_reason") else None
         vote = example.meta.get("recovery") if example.meta.get("classifier_outputs") is not None else None
         decision = policy.decide(stage, vote, mandate_verified=bool(record.hardening.get("mandate_verified")),
@@ -481,7 +501,12 @@ class AgentOrchestrator:
 
         row = {"state": example.input_state["state_text"], "questions": [],
                "expected": {"output_correct": example.labels.output_correct, "cause": example.labels.cause}}
-        outputs = self.panel.classify(row)
+        with self.overhead.timed("classifiers"):
+            if self.overhead.enabled:
+                outputs = self.panel.classify(
+                    row, timer=lambda label, seconds: self.overhead.add(CLASSIFIER_PREFIX + label, seconds))
+            else:
+                outputs = self.panel.classify(row)
         example.meta["classifier_outputs"] = outputs
         example.meta["recovery"] = decide(outputs)
 

@@ -21,7 +21,8 @@ import logging
 import secrets
 import time
 from dataclasses import dataclass, field
-from typing import Any, Callable, NoReturn, Protocol
+from contextlib import contextmanager
+from typing import Any, Callable, Iterator, NoReturn, Protocol
 
 from opentelemetry import trace
 
@@ -54,6 +55,24 @@ def _span_set(**attrs: Any) -> None:
             span.set_attribute(key, value)
 
 
+# Optional per-setting timer, ``timer(setting, seconds)``: e.g. ("request_auth", 0.00002). The simulator sets it
+# (``HardeningRuntime.set_stage_timer``) to report each enabled setting's overhead; None times nothing.
+StageTimer = Callable[[str, float], None]
+
+
+@contextmanager
+def _timed(timer: StageTimer | None, setting: str) -> Iterator[None]:
+    """Time the block under ``setting`` when there is a timer; also when the check fails and raises."""
+    if timer is None:
+        yield
+        return
+    start = time.perf_counter()
+    try:
+        yield
+    finally:
+        timer(setting, time.perf_counter() - start)
+
+
 def envelope_from(meta: Any) -> dict[str, Any] | None:
     """Pull the hardening envelope out of an MCP ``_meta`` (or A2A metadata) dict."""
     if not isinstance(meta, dict):
@@ -84,6 +103,7 @@ class ClientMiddleware:
     config: HardeningConfig
     keyring: Keyring | None
     clock: Callable[[], float] = time.time
+    stage_timer: StageTimer | None = None
 
     def sign(self, tool: str, arguments: dict[str, Any]) -> dict[str, Any] | None:
         """Envelope to attach to the call, or None when every security mechanism is off."""
@@ -97,10 +117,11 @@ class ClientMiddleware:
             "ts": int(self.clock()),
         }
         if self.config.request_auth.enabled:
-            env["sig"] = _mac(
-                self.keyring.request_key,
-                request_mac_input(env["kid"], tool, env["nonce"], env["ts"], arguments),
-            )
+            with _timed(self.stage_timer, "request_auth"):
+                env["sig"] = _mac(
+                    self.keyring.request_key,
+                    request_mac_input(env["kid"], tool, env["nonce"], env["ts"], arguments),
+                )
         _span_set(**{semconv.HARDENING_REQUEST_SIGNED: "sig" in env, semconv.HARDENING_KID: env["kid"]})
         return env
 
@@ -125,6 +146,15 @@ class ClientMiddleware:
         """
         if not self.config.response_auth.enabled:
             return
+        with _timed(self.stage_timer, "response_auth"):
+            self._verify_response(tool, request_envelope, result)
+
+    def _verify_response(
+        self,
+        tool: str,
+        request_envelope: dict[str, Any] | None,
+        result: dict[str, Any],
+    ) -> None:
         assert self.keyring is not None
         env = envelope_from(result.get("_meta"))
         if env is None or not isinstance(env.get("sig"), str):
@@ -170,6 +200,7 @@ class ServerMiddleware:
     nonces: NonceCache | None
     clock: Callable[[], float] = time.time
     mandate_uses: MandateUses | None = None  # set when mandates are single-use
+    stage_timer: StageTimer | None = None
 
     def verify_request(self, params: dict[str, Any]) -> dict[str, Any] | None:
         """Run every enabled request check. Returns the envelope (if any). Raises HardeningError."""
@@ -184,33 +215,36 @@ class ServerMiddleware:
         nonce, ts = env.get("nonce"), env.get("ts")
 
         if cfg.request_auth.enabled:
-            assert self.keyring is not None
-            if env.get("kid") != self.keyring.kid:
-                self._fail(errors.UNKNOWN_KID, f"kid={env.get('kid')!r}")
-            sig = env.get("sig")
-            if not isinstance(sig, str) or not isinstance(nonce, str) or not isinstance(ts, int):
-                self._fail(errors.BAD_REQUEST_SIG, "malformed envelope")
-            expected = _mac(
-                self.keyring.request_key,
-                request_mac_input(self.keyring.kid, tool, nonce, ts, dict(params.get("arguments") or {})),
-            )
-            if not hmac.compare_digest(expected, sig):
-                self._fail(errors.BAD_REQUEST_SIG)
+            with _timed(self.stage_timer, "request_auth"):
+                assert self.keyring is not None
+                if env.get("kid") != self.keyring.kid:
+                    self._fail(errors.UNKNOWN_KID, f"kid={env.get('kid')!r}")
+                sig = env.get("sig")
+                if not isinstance(sig, str) or not isinstance(nonce, str) or not isinstance(ts, int):
+                    self._fail(errors.BAD_REQUEST_SIG, "malformed envelope")
+                expected = _mac(
+                    self.keyring.request_key,
+                    request_mac_input(self.keyring.kid, tool, nonce, ts, dict(params.get("arguments") or {})),
+                )
+                if not hmac.compare_digest(expected, sig):
+                    self._fail(errors.BAD_REQUEST_SIG)
 
         if cfg.freshness_check.enabled:
-            if not isinstance(ts, int) or isinstance(ts, bool):
-                self._fail(errors.STALE_TIMESTAMP, "missing timestamp")
-            skew = abs(self.clock() - ts)
-            if skew > cfg.freshness_check.window_s:
-                self._fail(errors.STALE_TIMESTAMP, f"skew {skew:.0f}s > {cfg.freshness_check.window_s:.0f}s")
+            with _timed(self.stage_timer, "freshness_check"):
+                if not isinstance(ts, int) or isinstance(ts, bool):
+                    self._fail(errors.STALE_TIMESTAMP, "missing timestamp")
+                skew = abs(self.clock() - ts)
+                if skew > cfg.freshness_check.window_s:
+                    self._fail(errors.STALE_TIMESTAMP, f"skew {skew:.0f}s > {cfg.freshness_check.window_s:.0f}s")
 
         # Replay last, so a forged or stale request can't burn a legitimate nonce.
         if cfg.replay_protection.enabled:
-            assert self.nonces is not None
-            if not isinstance(nonce, str) or not nonce:
-                self._fail(errors.REPLAYED_NONCE, "missing nonce")
-            if not self.nonces.check_and_add(nonce):
-                self._fail(errors.REPLAYED_NONCE)
+            with _timed(self.stage_timer, "replay_protection"):
+                assert self.nonces is not None
+                if not isinstance(nonce, str) or not nonce:
+                    self._fail(errors.REPLAYED_NONCE, "missing nonce")
+                if not self.nonces.check_and_add(nonce):
+                    self._fail(errors.REPLAYED_NONCE)
 
         _span_set(**{semconv.HARDENING_REQUEST_VERIFIED: True})
         return env
@@ -229,9 +263,10 @@ class ServerMiddleware:
         meta = params.get("_meta")
         token = meta.get(MANDATE_KEY) if isinstance(meta, dict) else None
         try:
-            verify_mandate(token, tool, dict(params.get("arguments") or {}), key=self.keyring.mandate_key,
-                           kid=self.keyring.kid, resolvers=resolvers, max_age_s=cfg.max_age_s, clock=self.clock,
-                           uses=self.mandate_uses)
+            with _timed(self.stage_timer, "mandate_binding"):
+                verify_mandate(token, tool, dict(params.get("arguments") or {}), key=self.keyring.mandate_key,
+                               kid=self.keyring.kid, resolvers=resolvers, max_age_s=cfg.max_age_s,
+                               clock=self.clock, uses=self.mandate_uses)
         except HardeningError as exc:
             self._fail(exc.reason, exc.detail)
         _span_set(**{semconv.HARDENING_MANDATE_VERIFIED: True})
@@ -241,14 +276,21 @@ class ServerMiddleware:
         """Count one use of the call's mandate. Call only after the protected tool actually ran."""
         if self.mandate_uses is None:
             return
-        token = (params.get("_meta") or {}).get(MANDATE_KEY) or {}
-        self.mandate_uses.record(str(token.get("id")), str(params.get("name", "")), int(token.get("iat", 0)))
+        with _timed(self.stage_timer, "mandate_binding"):
+            token = (params.get("_meta") or {}).get(MANDATE_KEY) or {}
+            self.mandate_uses.record(str(token.get("id")), str(params.get("name", "")), int(token.get("iat", 0)))
 
     def sign_response(
         self, tool: str, request_envelope: dict[str, Any] | None, result: dict[str, Any]
     ) -> dict[str, Any]:
         if not self.config.response_auth.enabled:
             return result
+        with _timed(self.stage_timer, "response_auth"):
+            return self._sign_response(tool, request_envelope, result)
+
+    def _sign_response(
+        self, tool: str, request_envelope: dict[str, Any] | None, result: dict[str, Any]
+    ) -> dict[str, Any]:
         assert self.keyring is not None
         nonce = (request_envelope or {}).get("nonce")
         if not isinstance(nonce, str) or not nonce:
@@ -289,6 +331,7 @@ class HardeningRuntime:
     client: ClientMiddleware = field(init=False)
     server: ServerMiddleware = field(init=False)
     clock: Callable[[], float] = time.time
+    stage_timer: StageTimer | None = field(default=None, init=False)
 
     def __post_init__(self) -> None:
         self.client = ClientMiddleware(self.config, self.keyring, self.clock)
@@ -330,6 +373,12 @@ class HardeningRuntime:
     def enabled(self) -> bool:
         return self.config.security_enabled
 
+    def set_stage_timer(self, timer: StageTimer | None) -> None:
+        """Report the time each enabled setting's checks take as ``timer(setting, seconds)`` (None: stop)."""
+        self.stage_timer = timer
+        self.client.stage_timer = timer
+        self.server.stage_timer = timer
+
     def wrap(self, server: ToolServer, resolvers: Resolvers | None = None) -> ToolServer:
         """Put the server-side middleware in front of ``server`` (identity when security is off).
 
@@ -343,7 +392,8 @@ class HardeningRuntime:
         if mandate is None or not self.config.mandate_binding.enabled:
             return None
         assert self.keyring is not None
-        return sign_mandate(self.keyring.mandate_key, self.keyring.kid, mandate, clock=self.clock)
+        with _timed(self.stage_timer, "mandate_binding"):
+            return sign_mandate(self.keyring.mandate_key, self.keyring.kid, mandate, clock=self.clock)
 
 
 class HardenedToolServer:

@@ -23,6 +23,9 @@ shows recovery working on its own.
 
 ## Full run: Triton model, real classifiers, hardening
 
+Pretrain the classifiers once (see `README.md`) and pass the specs it prints, so the run loads them
+instead of training: `python ../../recovery/recovery_classifiers.py pretrain --specs '<the list below>' --out recovery/models/<name>` (`--out` and spec paths are relative to the repo root).
+
 ```bash
 .venv/bin/discovery-sim run \
   --mode agent \
@@ -57,6 +60,7 @@ shows recovery working on its own.
 | `--recovery` | Roll flagged calls back and let the agent carry on |
 | `--max-recoveries` | At most this many rollbacks per episode (default 2) |
 | `--retry-refused` | With `--recovery` and a mandate preset (`all_on_mandate`): when the user's signed mandate refuses the agent's own call, tell it why and let it try again. Calls refused for tampering or replay are never retried. Retries count toward `--max-recoveries` |
+| `--overhead` | Add an `overhead` block to `baseline.json`: per enabled safety feature (each hardening setting, telemetry, state DB, classifiers, recovery) its mean/p95/total latency and the space it adds, plus `total` (`time_ms`, `space_bytes`). Features that are off don't appear (see `README.md`) |
 | `--recovery-classifiers` | JSON list of classifiers that vote on each call (see `README.md`) |
 | `--hardening-config` | MCP signing preset: `default`, `all_on`, `all_off`, `request_only`, `response_only`, or a file |
 | `--out` | Run folder |

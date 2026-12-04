@@ -221,3 +221,15 @@ def test_single_use_off_allows_repeats_and_old_uses_are_forgotten():
     assert rt.server.mandate_uses.count("anything", "pay") == 0 and not rt.server.mandate_uses._uses
     assert load_config("all_on_mandate").mandate_binding.single_use
     assert not HardeningConfig().mandate_binding.single_use
+
+
+def test_stage_timer_times_the_mandate_under_mandate_binding_only():
+    stages = {}
+    rt = runtime()
+    rt.set_stage_timer(lambda setting, seconds: stages.setdefault(setting, []).append(seconds))
+    server = rt.wrap(Server(), resolvers=RESOLVERS)
+    token = rt.sign_mandate(HALF_OF_B)                                   # 1: signing the mandate
+    call(server, rt, "pay", {"from": "acct_b", "amount": 60_000}, token)  # 2: checking the call against it
+    with pytest.raises(HardeningError):
+        call(server, rt, "pay", {"from": "acct_b", "amount": 1}, token)  # 3: a refused check is timed too
+    assert set(stages) == {"mandate_binding"} and len(stages["mandate_binding"]) == 3

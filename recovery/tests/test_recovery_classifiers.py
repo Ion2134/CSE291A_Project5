@@ -81,3 +81,35 @@ def test_decide_is_a_strict_majority(outputs, recover):
     decision = decide(outputs)
     assert decision["recover"] is recover
     assert decision["flagged_by"] == [label for label, p in outputs.items() if p is FLAG]
+
+
+def test_classify_with_a_timer_gives_the_same_outputs_and_times_each_classifier(train_file):
+    panel = Panel(["rules", {"name": "logreg_checks", "train": train_file}])
+    times = []
+    for r in TEST:
+        assert panel.classify(r, timer=lambda label, seconds: times.append((label, seconds))) == panel.classify(r)
+    assert [label for label, _ in times] == ["rules", "logreg_checks"] * len(TEST)
+    assert all(seconds >= 0 for _, seconds in times)
+
+
+def test_pretrained_classifiers_load_without_training_and_predict_the_same(train_file, tmp_path):
+    from recovery_classifiers import pretrain
+    specs = ["rules", {"name": "logreg_memory", "train": train_file},
+             {"name": "logreg_checks", "label": "lc", "train": train_file}]
+    saved = pretrain(specs, tmp_path / "models")
+    assert saved[0] == "rules"  # nothing to train
+    assert saved[1] == {"name": "logreg_memory", "pretrained": str(tmp_path / "models" / "logreg_memory.pkl")}
+    assert saved[2]["label"] == "lc" and saved[2]["pretrained"].endswith("lc.pkl") and "train" not in saved[2]
+    fresh, loaded = Panel(specs), Panel(saved)
+    assert fresh.training_seconds > 0 and loaded.training_seconds == 0
+    for r in TEST:
+        assert loaded.classify(r) == fresh.classify(r)
+
+
+def test_a_pretrained_file_must_match_its_spec(train_file, tmp_path):
+    from recovery_classifiers import pretrain
+    path = pretrain([{"name": "logreg_checks", "train": train_file}], tmp_path)[0]["pretrained"]
+    with pytest.raises(ValueError, match="not 'logreg_memory'"):
+        Panel([{"name": "logreg_memory", "pretrained": path}])
+    with pytest.raises(ValueError, match="view"):
+        Panel([{"name": "logreg_checks", "pretrained": path, "view": "full"}])

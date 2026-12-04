@@ -247,3 +247,39 @@ def test_nonce_cache_expiry_and_bound():
     cache.check_and_add("b")
     cache.check_and_add("c")
     assert len(cache) == 2
+
+
+def timed_roundtrip(config: HardeningConfig) -> tuple[dict[str, Any], dict[str, list[float]]]:
+    """One roundtrip with a stage timer on; returns the result and the seconds recorded per setting."""
+    stages: dict[str, list[float]] = {}
+    rt = runtime(config)
+    rt.set_stage_timer(lambda setting, seconds: stages.setdefault(setting, []).append(seconds))
+    return roundtrip(rt, EchoServer(), {"name": "get_balance", "arguments": dict(ARGS)}), stages
+
+
+def test_stage_timer_reports_only_the_enabled_settings():
+    _, stages = timed_roundtrip(ALL_ON)
+    assert set(stages) == {"request_auth", "response_auth", "replay_protection", "freshness_check"}
+    assert len(stages["request_auth"]) == 2 and len(stages["response_auth"]) == 2  # client and server side
+    assert all(seconds >= 0 for values in stages.values() for seconds in values)
+    _, stages = timed_roundtrip(cfg(req=True))
+    assert set(stages) == {"request_auth"}
+    _, stages = timed_roundtrip(cfg())
+    assert stages == {}
+
+
+def test_stage_timer_changes_no_result():
+    plain = roundtrip(runtime(), EchoServer(), {"name": "get_balance", "arguments": dict(ARGS)})
+    timed, _ = timed_roundtrip(ALL_ON)
+    assert timed["structuredContent"] == plain["structuredContent"]
+
+
+def test_a_failed_check_is_still_timed():
+    stages: dict[str, list[float]] = {}
+    rt = runtime(cfg(req=True))
+    rt.set_stage_timer(lambda setting, seconds: stages.setdefault(setting, []).append(seconds))
+    signed, _ = rt.client.attach({"name": "get_balance", "arguments": dict(ARGS)})
+    signed = {**signed, "arguments": {"account_id": "acct_evil"}}
+    with pytest.raises(HardeningError):
+        rt.wrap(EchoServer()).tools_call(signed)
+    assert len(stages["request_auth"]) == 2  # the client's signing and the server's failed check

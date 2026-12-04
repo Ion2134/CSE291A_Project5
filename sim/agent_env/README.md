@@ -78,6 +78,7 @@ model with native tool calling. Rate limits (429) and server errors are retried 
 | `--state-db` | off | Record every step's state to `state.db` ([state_db](../../recovery/state_db/README.md)) |
 | `--recovery-classifiers JSON`, `--recovery`, `--max-recoveries N` | none, off, 2 | Classifiers that vote on each call, and rolling flagged calls back ([recovery](../../recovery/README.md)) |
 | `--retry-refused` | off | With `--recovery` and mandates on: the agent may correct its own call after the user's mandate refuses it (never after tampering); shares the `--max-recoveries` cap |
+| `--overhead` | off | Add an `overhead` block to `baseline.json`: per enabled safety feature (each hardening setting, telemetry, state DB, classifiers, recovery) its mean/p95/total latency and the space it adds, plus `total` (`time_ms`, `space_bytes`). Features that are off don't appear ([details](../../recovery/README.md#run-overhead---overhead)) |
 
 ### Tasks
 

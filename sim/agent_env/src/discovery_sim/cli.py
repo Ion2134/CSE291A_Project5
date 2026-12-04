@@ -138,6 +138,7 @@ def _cmd_run(args: argparse.Namespace) -> None:
         recovery=args.recovery,
         max_recoveries=args.max_recoveries,
         retry_refused=args.retry_refused,
+        overhead=args.overhead,
         hardening=load_config(args.hardening_config),
     )
     summary = asyncio.run(run_episodes(config, Path(args.out)))
@@ -255,6 +256,13 @@ def main() -> None:
         help="With --recovery: when the user's signed mandate (hardening mandate_binding) refuses the agent's "
              "own call (its request signature was valid, so it wasn't tampered with), tell the agent why and let "
              "it try again. Tampered or replayed calls are never retried. Retries count toward --max-recoveries",
+    )
+    run.add_argument(
+        "--overhead",
+        action="store_true",
+        help="Add an \"overhead\" block to baseline.json: the average latency and the space each enabled "
+             "safety feature adds (hardening settings, telemetry, state DB, classifiers, recovery), and a "
+             "total of overall time and space",
     )
     run.add_argument(
         "--concurrency",

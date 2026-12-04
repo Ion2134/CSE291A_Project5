@@ -41,5 +41,8 @@ class RunConfig:
     # With recovery: when the user's signed mandate refuses the agent's own call (its request signature
     # was valid, so it wasn't tampered with), tell the agent why and let it try again (shares the cap).
     retry_refused: bool = False
+    # Add an "overhead" block to baseline.json: the time and space each enabled safety feature adds
+    # (hardening settings, telemetry, state DB, classifiers, recovery), with a combined total.
+    overhead: bool = False
     # MCP hardening + telemetry toggles (JSON config; default: security off, telemetry on).
     hardening: HardeningConfig = field(default_factory=HardeningConfig)

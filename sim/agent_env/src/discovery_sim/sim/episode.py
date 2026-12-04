@@ -2,7 +2,9 @@ from __future__ import annotations
 
 import asyncio
 import json
+import pickle
 import random
+import time
 import traceback
 import uuid
 from pathlib import Path
@@ -31,6 +33,9 @@ from discovery_sim.sim.orchestrator import (
     agent_episode_outcome,
     tool_error_type,
 )
+from discovery_sim.sim import overhead as overhead_report
+from discovery_sim.sim.overhead import (CLASSIFIER_SETUP, CLASSIFIER_TRAINING, HARDENING_FEATURES, NO_OVERHEAD,
+                                       Overhead)
 from discovery_sim.sim.run_config import RunConfig
 from discovery_sim.sim.run_output import resolve_run_dir, write_run_manifest
 from discovery_sim.sim.scenarios import EpisodeScenario, all_scenarios, tool_call_from_planned
@@ -107,6 +112,7 @@ class EpisodeRunner:
         self._chat_client = chat_client
         self.store = None  # a state_db.StateStore when the run records state (``RunConfig.state_db``)
         self.panel = None  # a recovery_classifiers.Panel when the run lists classifiers (``RunConfig.recovery_classifiers``)
+        self.overhead: Overhead = NO_OVERHEAD  # the run's Overhead when ``RunConfig.overhead`` is on
         # MCP hardening middleware shared by every episode (one nonce cache, one key).
         self.runtime = runtime or HardeningRuntime.build(self.config.hardening)
         self.telemetry = telemetry or GenAITelemetry(TelemetryConfig(enabled=False))
@@ -226,6 +232,7 @@ class EpisodeRunner:
             recovery=self.config.recovery,
             max_recoveries=self.config.max_recoveries,
             retry_refused=self.config.retry_refused,
+            overhead=self.overhead,
         )
         try:
             run = await orchestrator.run_episode(
@@ -457,9 +464,12 @@ async def _run_episodes(
         raise ValueError("recovery rolls back to steps in the state DB: turn on state_db too")
 
     store = _open_state_db(out_dir) if config.state_db else None
+    overhead = Overhead() if config.overhead else NO_OVERHEAD
+    if config.overhead:
+        runtime.set_stage_timer(overhead.add)  # each enabled hardening setting reports its own time
     try:
         episodes, errors, dropped_llm = await _run_all_episodes(
-            config, workers, store, runtime=runtime, telemetry=telemetry
+            config, workers, store, runtime=runtime, telemetry=telemetry, overhead=overhead
         )
     finally:
         if store is not None:
@@ -479,6 +489,12 @@ async def _run_episodes(
     baseline["hardening_blocked_calls"] = _hardening_blocked(episodes)
     if config.recovery:
         baseline["recoveries"] = _recoveries(episodes)
+    if config.overhead:
+        telemetry.flush()  # so the telemetry folder's size includes this run's last spans
+        enabled = _enabled_features(config)
+        baseline["overhead"] = overhead_report.summary(
+            overhead, enabled, _overhead_sizes(config, enabled, out_dir, episodes, overhead),
+            tool_calls=sum(len(ep.examples) for ep in episodes))
     planners = sorted(
         {str(ex.meta["planner"]) for ep in episodes for ex in ep.examples if ex.meta.get("planner")}
     )
@@ -520,12 +536,79 @@ def _build_classifiers(specs):
     return Panel(specs)
 
 
+def _build_panel(specs, overhead: Overhead):
+    """``_build_classifiers``, timed and with the memory it added (resident-set growth, which includes the
+    libraries the classifiers load) when ``--overhead`` is on. Training isn't overhead (models are meant to be
+    pretrained), so any training the build does is recorded apart from the setup time."""
+    if not overhead.enabled:
+        return _build_classifiers(specs)
+    before = overhead_report.current_rss_bytes()
+    start = time.perf_counter()
+    panel = _build_classifiers(specs)
+    training = panel.training_seconds
+    overhead.add(CLASSIFIER_SETUP, time.perf_counter() - start - training)
+    overhead.add(CLASSIFIER_TRAINING, training)
+    overhead.count("classifiers.rss_growth_bytes", max(0, overhead_report.current_rss_bytes() - before))
+    # The space the classifiers themselves take: their fitted state, as pretrain would save it.
+    overhead.count("classifiers.model_bytes", sum(len(pickle.dumps(member.classifier)) for member in panel.members))
+    return panel
+
+
+def _enabled_features(config: RunConfig) -> set[str]:
+    """The safety features this run turned on: only these appear in its overhead block."""
+    hardening = config.hardening
+    enabled = {name for name in HARDENING_FEATURES if getattr(hardening, name).enabled}
+    if hardening.telemetry.enabled:
+        enabled.add("telemetry")
+    if config.state_db:
+        enabled.add("state_db")
+    if config.recovery_classifiers:
+        enabled.add("classifiers")
+    if config.recovery:
+        enabled.add("recovery")
+    return enabled
+
+
+def _overhead_sizes(config: RunConfig, enabled: set[str], out_dir: Path, episodes: list[EpisodeOutcome],
+                    overhead: Overhead) -> dict[str, dict[str, Any]]:
+    """Per feature, the space it added: files on disk, memory, and the bytes its fields add to examples.jsonl."""
+    def meta_bytes(key: str) -> int:
+        # The size of `"key": value, ` in each examples.jsonl row that carries the field.
+        return sum(len(json.dumps(ex.meta[key])) + len(json.dumps(key)) + 4
+                   for ep in episodes for ex in ep.examples if ex.meta.get(key) is not None)
+
+    sizes: dict[str, dict[str, Any]] = {}
+    hardening_on = [name for name in HARDENING_FEATURES if name in enabled]
+    if hardening_on:
+        # One per-call record covers every hardening setting; it is counted once, under the first enabled one.
+        sizes[hardening_on[0]] = {"meta_bytes": meta_bytes("hardening")}
+    if "telemetry" in enabled:
+        folder = out_dir / config.hardening.telemetry.dir
+        sizes["telemetry"] = {"space_bytes": sum(f.stat().st_size for f in folder.rglob("*") if f.is_file())
+                              if folder.exists() else 0}
+    if "state_db" in enabled:
+        db = out_dir / "state.db"
+        sizes["state_db"] = {"space_bytes": sum((out_dir / name).stat().st_size for name in
+                                                ("state.db", "state.db-wal", "state.db-shm")
+                                                if (out_dir / name).exists()) if db.exists() else 0,
+                             "ledger_snapshots_skipped": overhead.counters.get("state_db.snapshots_skipped", 0)}
+    if "classifiers" in enabled:
+        sizes["classifiers"] = {"model_bytes": overhead.counters.get("classifiers.model_bytes", 0),
+                                "meta_bytes": meta_bytes("classifier_outputs")
+                                + (0 if "recovery" in enabled else meta_bytes("recovery"))}
+    if "recovery" in enabled:
+        sizes["recovery"] = {"rollbacks": overhead.counters.get("recovery.rollbacks", 0),
+                             "meta_bytes": meta_bytes("recovery")}
+    return sizes
+
+
 async def _run_all_episodes(
     config: RunConfig,
     workers: int,
     store=None,
     runtime: HardeningRuntime | None = None,
     telemetry: GenAITelemetry | None = None,
+    overhead: Overhead = NO_OVERHEAD,
 ) -> tuple[list[EpisodeOutcome], list[dict[str, Any]], int]:
     """Run every episode (in parallel when ``workers > 1``), in episode order.
 
@@ -534,7 +617,8 @@ async def _run_all_episodes(
     """
     runner = EpisodeRunner(seed=config.seed, config=config, runtime=runtime, telemetry=telemetry)
     runner.store = store
-    runner.panel = _build_classifiers(config.recovery_classifiers) if config.recovery_classifiers else None
+    runner.overhead = overhead
+    runner.panel = _build_panel(config.recovery_classifiers, overhead) if config.recovery_classifiers else None
     errors: list[dict[str, Any]] = []
 
     async def _run_episode_index(i: int) -> tuple[int, EpisodeOutcome | None]:
@@ -650,6 +734,7 @@ def _run_manifest(
         **({"recovery_classifiers": list(config.recovery_classifiers)} if config.recovery_classifiers else {}),
         **({"recovery": True, "max_recoveries": config.max_recoveries} if config.recovery else {}),
         **({"retry_refused": True} if config.retry_refused else {}),
+        **({"overhead": True} if config.overhead else {}),
     }
 
 

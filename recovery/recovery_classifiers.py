@@ -19,7 +19,12 @@ To add a classifier, write a class with ``fit``/``predict`` and add it to ``CLAS
 """
 from __future__ import annotations
 
+import argparse
+import hashlib
+import json
+import pickle
 import sys
+import time
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Protocol
@@ -175,7 +180,8 @@ CLASSIFIERS: dict[str, tuple[Callable[..., Classifier], bool]] = {
     "mlp_embed": (lambda checkpoint=None, **_: Checkpoint("mlp_embed", _optional_path(checkpoint)), False),
     "stacking": (lambda checkpoint=None, **_: Checkpoint("stacking", _optional_path(checkpoint)), False),
 }
-SPEC_KEYS = ("name", "label", "train", "view")  # every other key is passed to the classifier
+SPEC_KEYS = ("name", "label", "train", "view", "pretrained")  # every other key is passed to the classifier
+PRETRAINED_FORMAT = 1
 
 
 # ---------------------------------------------------------------- building a panel and deciding
@@ -185,6 +191,7 @@ class Member:
     label: str  # the key its outputs are recorded under (the name, unless the spec sets "label")
     classifier: Classifier
     view: str   # "middleware" or "full"; oracle always reads the label, so its view is irrelevant
+    training_seconds: float = 0.0  # time spent reading its training rows and fitting (0 when pretrained)
 
 
 class Panel:
@@ -197,13 +204,23 @@ class Panel:
         if len(set(labels)) != len(labels):
             raise ValueError(f"classifier labels must be unique, got {labels}; set 'label' in the spec")
 
-    def classify(self, row: dict) -> dict[str, dict[str, float]]:
+    @property
+    def training_seconds(self) -> float:
+        """Time the panel spent training while it was built (0 when every model is pretrained or untrained)."""
+        return sum(member.training_seconds for member in self.members)
+
+    def classify(self, row: dict, timer: Callable[[str, float], None] | None = None) -> dict[str, dict[str, float]]:
+        """Every classifier's cause probabilities for ``row``. ``timer(label, seconds)``, when given, gets how
+        long each classifier's prediction took (``--overhead``)."""
         outputs = {}
         views: dict[str, list[dict]] = {}  # the row through each view, filtered once for all its members
         for member in self.members:
             if member.view not in views:
                 views[member.view] = apply_view([row], member.view)
+            start = time.perf_counter()
             probabilities = member.classifier.predict(views[member.view])[0]
+            if timer is not None:
+                timer(member.label, time.perf_counter() - start)
             outputs[member.label] = {label: round(float(p), 6) for label, p in zip(LABELS, probabilities)}
         return outputs
 
@@ -215,9 +232,12 @@ def build(spec, training: dict | None = None) -> Member:
     name = spec.get("name")
     if name not in CLASSIFIERS:
         raise ValueError(f"unknown classifier {name!r}; choose from {sorted(CLASSIFIERS)}")
+    if "pretrained" in spec:
+        return _load_pretrained(spec)
     factory, needs_training = CLASSIFIERS[name]
     view = spec.get("view", "middleware")
     train_rows = []
+    start = time.perf_counter()
     if needs_training:
         if "train" not in spec:
             raise ValueError(f"{name} needs 'train' (a monitor-format .jsonl of training rows) in its spec")
@@ -227,7 +247,51 @@ def build(spec, training: dict | None = None) -> Member:
             cache[key] = apply_view(read_jsonl(key[0]), view)
         train_rows = cache[key]
     classifier = factory(**{key: value for key, value in spec.items() if key not in SPEC_KEYS}).fit(train_rows)
-    return Member(spec.get("label", name), classifier, view)
+    return Member(spec.get("label", name), classifier, view,
+                  time.perf_counter() - start if needs_training else 0.0)
+
+
+# ---------------------------------------------------------------- pretrained classifiers
+
+def pretrain(specs, out_dir: str | Path) -> list:
+    """Fit every spec that needs training once and save it to ``out_dir/<label>.pkl``. Returns the specs to
+    run with instead: trained ones point at their file (``"pretrained"``), the rest are unchanged."""
+    out_dir = _path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    result = []
+    for spec in specs:
+        spec = {"name": spec} if isinstance(spec, str) else dict(spec)
+        if spec.get("name") not in CLASSIFIERS or not CLASSIFIERS[spec["name"]][1] or "pretrained" in spec:
+            result.append(spec if len(spec) > 1 else spec["name"])
+            continue
+        member = build(spec)
+        path = out_dir / f"{member.label}.pkl"
+        train = _path(spec["train"])
+        with path.open("wb") as stream:
+            pickle.dump({"format": PRETRAINED_FORMAT, "name": spec["name"], "view": member.view,
+                         "options": {key: value for key, value in spec.items() if key not in SPEC_KEYS},
+                         "train": str(spec["train"]), "train_sha256": hashlib.sha256(train.read_bytes()).hexdigest(),
+                         "versions": _versions(), "classifier": member.classifier}, stream)
+        relative = path.relative_to(ROOT) if path.is_relative_to(ROOT) else path
+        result.append({"name": spec["name"], **({"label": spec["label"]} if "label" in spec else {}),
+                       "pretrained": str(relative)})
+    return result
+
+
+def _load_pretrained(spec: dict) -> Member:
+    """A classifier saved by ``pretrain``: no training rows are read and nothing is fitted."""
+    with _path(spec["pretrained"]).open("rb") as stream:
+        saved = pickle.load(stream)  # our own files, written by pretrain()
+    if saved.get("format") != PRETRAINED_FORMAT or saved.get("name") != spec["name"]:
+        raise ValueError(f"{spec['pretrained']} holds a {saved.get('name')!r} classifier, not {spec['name']!r}")
+    if "view" in spec and spec["view"] != saved["view"]:
+        raise ValueError(f"{spec['pretrained']} was trained on the {saved['view']!r} view, not {spec['view']!r}")
+    return Member(spec.get("label", spec["name"]), saved["classifier"], saved["view"])
+
+
+def _versions() -> dict[str, str]:
+    import sklearn
+    return {"python": sys.version.split()[0], "numpy": np.__version__, "scikit-learn": sklearn.__version__}
 
 
 def top_cause(probabilities: dict[str, float]) -> str:
@@ -249,3 +313,20 @@ def _path(value: str | Path) -> Path:
 
 def _optional_path(value: str | Path | None) -> Path | None:
     return None if value is None else _path(value)
+
+
+def main(argv: list[str] | None = None) -> None:
+    parser = argparse.ArgumentParser(description="Pretrain recovery classifiers so runs load them instead of training.")
+    sub = parser.add_subparsers(dest="command", required=True)
+    cmd = sub.add_parser("pretrain", help="Fit the specs that need training and save them; prints the specs to run with")
+    cmd.add_argument("--specs", required=True, help="the --recovery-classifiers JSON list, or a path to a .json file")
+    cmd.add_argument("--out", default="recovery/models", help="folder for the saved models (default: recovery/models)")
+    args = parser.parse_args(argv)
+    text = Path(args.specs).read_text() if args.specs.endswith(".json") else args.specs
+    print(json.dumps(pretrain(json.loads(text), args.out)))
+
+
+if __name__ == "__main__":
+    # Run through the importable module, so saved models refer to recovery_classifiers.Logreg, not __main__.Logreg.
+    import recovery_classifiers
+    recovery_classifiers.main()
