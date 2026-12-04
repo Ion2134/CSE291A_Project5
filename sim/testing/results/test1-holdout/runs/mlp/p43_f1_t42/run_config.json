@@ -1,0 +1,48 @@
+{
+  "unit": "mlp p43 f1 t42",
+  "command": [
+    "/home/sbob9/Documents/UCSD/291-A-Sys/CSE291A_Project5/classifiers/mlp_baseline/.venv/bin/python",
+    "-m",
+    "mlp_baseline.cli",
+    "fit-predict",
+    "--model",
+    "mlp",
+    "--train",
+    "/home/sbob9/Documents/UCSD/291-A-Sys/CSE291A_Project5/sim/testing/results/test1-holdout/data/p43/f1/train.jsonl",
+    "--validation",
+    "/home/sbob9/Documents/UCSD/291-A-Sys/CSE291A_Project5/sim/testing/results/test1-holdout/data/p43/f1/val.jsonl",
+    "--test",
+    "/home/sbob9/Documents/UCSD/291-A-Sys/CSE291A_Project5/sim/testing/results/test1-holdout/data/p43/f1/test.jsonl",
+    "--seed",
+    "42",
+    "--out",
+    "/home/sbob9/Documents/UCSD/291-A-Sys/CSE291A_Project5/sim/testing/results/test1-holdout/runs/mlp/p43_f1_t42/native",
+    "--epochs",
+    "40",
+    "--batch-size",
+    "16",
+    "--max-features",
+    "4096",
+    "--k",
+    "5",
+    "--use-checks",
+    "--view",
+    "middleware"
+  ],
+  "settings": {
+    "args": [
+      "--epochs",
+      "40",
+      "--batch-size",
+      "16",
+      "--max-features",
+      "4096",
+      "--k",
+      "5",
+      "--use-checks",
+      "--view",
+      "middleware"
+    ]
+  },
+  "elapsed_seconds": 43.20542293
+}

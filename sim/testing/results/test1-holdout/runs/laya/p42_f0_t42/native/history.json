@@ -1,0 +1,12 @@
+[
+  {
+    "epoch": 1,
+    "train_loss": 0.34653196880656734,
+    "validation_cross_entropy": 0.4507186818719327
+  },
+  {
+    "epoch": 2,
+    "train_loss": 0.23539404713631934,
+    "validation_cross_entropy": 0.5026497978624987
+  }
+]

@@ -76,10 +76,13 @@ def _check_arguments(args) -> None:
 def _train_config(args):
     from laya.train import TrainConfig
 
+    # CUDA mixed precision (fp32 weights, fp16 autocast, loss scaling) only applies to fp32 weights: the
+    # loss scaler refuses bf16/fp16 gradients, and --low-precision weights already compute in half precision.
+    amp = args.device.startswith("cuda") and not getattr(args, "low_precision", None)
     config = TrainConfig(epochs=args.epochs, micro_batch=args.batch_size, grad_accum=args.grad_accum,
                          encoder_lr=args.encoder_lr, head_lr=args.head_lr, weight_decay=args.weight_decay,
                          freeze_encoder=args.freeze_encoder, loss=args.loss, seed=args.seed,
-                         max_len=args.max_len, head_max_len=args.head_max_len, amp=args.device.startswith("cuda"),
+                         max_len=args.max_len, head_max_len=args.head_max_len, amp=amp,
                          gradient_checkpointing=True, calib_frac=0, calib_max=0, log_every=args.log_every)
     config.validate()
     for value in (args.encoder_lr, args.head_lr):

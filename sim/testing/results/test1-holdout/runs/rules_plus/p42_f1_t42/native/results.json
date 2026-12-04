@@ -1,0 +1,77 @@
+{
+  "model": "rules_plus",
+  "view": "middleware",
+  "seed": 42,
+  "train_rows": 1597,
+  "test_rows": 1006,
+  "inner_cv": {
+    "requested_k": 5,
+    "k": 5,
+    "degraded": false
+  },
+  "details": {
+    "kind": "rules_plus",
+    "accounts_remembered": 8,
+    "data": "training rows only: per-account balances"
+  },
+  "test": {
+    "samples": 1006,
+    "cause_labels": [
+      "none",
+      "agent",
+      "adversary"
+    ],
+    "cause_accuracy": 0.7345924453280318,
+    "cause_macro_f1": 0.6459964326745733,
+    "cause_per_class": {
+      "none": {
+        "precision": 0.988599348534202,
+        "recall": 0.7278177458033573,
+        "f1": 0.8383977900552486,
+        "support": 834
+      },
+      "agent": {
+        "precision": 0.19003115264797507,
+        "recall": 1.0,
+        "f1": 0.3193717277486911,
+        "support": 61
+      },
+      "adversary": {
+        "precision": 1.0,
+        "recall": 0.6396396396396397,
+        "f1": 0.7802197802197802,
+        "support": 111
+      }
+    },
+    "cause_confusion_matrix": [
+      [
+        607,
+        227,
+        0
+      ],
+      [
+        0,
+        61,
+        0
+      ],
+      [
+        7,
+        33,
+        71
+      ]
+    ],
+    "error_type_accuracy": 0.7674418604651163,
+    "error_type_support": 172,
+    "error_type_accuracy_when_detected": 0.8,
+    "error_type_detected_support": 165,
+    "correctness_accuracy": 0.7673956262425448,
+    "error_detection_f1": 0.5851063829787234,
+    "error_auroc": 0.8435600356923764,
+    "false_alarm_rate": 0.27218225419664266,
+    "missed_error_rate": 0.040697674418604654,
+    "correctness_brier": 0.2260544731610338,
+    "correctness_ece": 0.20844930417495033,
+    "inconsistent_answers": 0
+  },
+  "elapsed_seconds": 0.9674874969999792
+}

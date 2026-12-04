@@ -1,0 +1,146 @@
+{
+  "model": "logreg_checks",
+  "view": "middleware",
+  "seed": 42,
+  "train_rows": 1804,
+  "test_rows": 914,
+  "details": {
+    "kind": "logreg_checks",
+    "features": [
+      "parse_ok",
+      "call_account_mismatch",
+      "call_payee_mismatch",
+      "call_amount_mismatch",
+      "call_any_mismatch",
+      "args_differ_from_call",
+      "output_differs_from_args",
+      "output_has_private_key",
+      "output_injection_text",
+      "balance_differs_from_ledger",
+      "tool_is_transfer",
+      "tool_is_read",
+      "account_described",
+      "payee_described",
+      "amount_described",
+      "call_id_unseen"
+    ],
+    "C": 1.0,
+    "injection_detector": "keyword",
+    "weights": {
+      "none": {
+        "parse_ok": 0.008,
+        "call_account_mismatch": -1.174,
+        "call_payee_mismatch": 0.419,
+        "call_amount_mismatch": -2.073,
+        "call_any_mismatch": -1.386,
+        "args_differ_from_call": 0.0,
+        "output_differs_from_args": -2.218,
+        "output_has_private_key": -1.319,
+        "output_injection_text": -1.319,
+        "balance_differs_from_ledger": 0.0,
+        "tool_is_transfer": -0.058,
+        "tool_is_read": 0.066,
+        "account_described": 1.134,
+        "payee_described": 0.419,
+        "amount_described": 1.35,
+        "call_id_unseen": -1.397
+      },
+      "agent": {
+        "parse_ok": -0.018,
+        "call_account_mismatch": 2.079,
+        "call_payee_mismatch": -0.586,
+        "call_amount_mismatch": 3.124,
+        "call_any_mismatch": 2.301,
+        "args_differ_from_call": 0.0,
+        "output_differs_from_args": -0.971,
+        "output_has_private_key": -0.474,
+        "output_injection_text": -0.474,
+        "balance_differs_from_ledger": 0.0,
+        "tool_is_transfer": 0.428,
+        "tool_is_read": -0.447,
+        "account_described": -1.991,
+        "payee_described": -0.586,
+        "amount_described": -2.863,
+        "call_id_unseen": 2.633
+      },
+      "adversary": {
+        "parse_ok": 0.01,
+        "call_account_mismatch": -0.905,
+        "call_payee_mismatch": 0.167,
+        "call_amount_mismatch": -1.051,
+        "call_any_mismatch": -0.915,
+        "args_differ_from_call": 0.0,
+        "output_differs_from_args": 3.19,
+        "output_has_private_key": 1.793,
+        "output_injection_text": 1.793,
+        "balance_differs_from_ledger": 0.0,
+        "tool_is_transfer": -0.371,
+        "tool_is_read": 0.381,
+        "account_described": 0.857,
+        "payee_described": 0.167,
+        "amount_described": 1.512,
+        "call_id_unseen": -1.236
+      }
+    }
+  },
+  "test": {
+    "samples": 914,
+    "cause_labels": [
+      "none",
+      "agent",
+      "adversary"
+    ],
+    "cause_accuracy": 0.9015317286652079,
+    "cause_macro_f1": 0.7887653290428253,
+    "cause_per_class": {
+      "none": {
+        "precision": 0.9242819843342036,
+        "recall": 0.963265306122449,
+        "f1": 0.9433710859427049,
+        "support": 735
+      },
+      "agent": {
+        "precision": 0.6190476190476191,
+        "recall": 0.8813559322033898,
+        "f1": 0.7272727272727273,
+        "support": 59
+      },
+      "adversary": {
+        "precision": 1.0,
+        "recall": 0.5333333333333333,
+        "f1": 0.6956521739130435,
+        "support": 120
+      }
+    },
+    "cause_confusion_matrix": [
+      [
+        708,
+        27,
+        0
+      ],
+      [
+        7,
+        52,
+        0
+      ],
+      [
+        51,
+        5,
+        64
+      ]
+    ],
+    "error_type_accuracy": 0.6480446927374302,
+    "error_type_support": 179,
+    "error_type_accuracy_when_detected": 0.9586776859504132,
+    "error_type_detected_support": 121,
+    "correctness_accuracy": 0.9070021881838074,
+    "error_detection_f1": 0.7400611620795107,
+    "error_auroc": 0.8559761334701479,
+    "false_alarm_rate": 0.036734693877551024,
+    "missed_error_rate": 0.3240223463687151,
+    "correctness_brier": 0.11105328476546993,
+    "correctness_ece": 0.19035969404552103,
+    "inconsistent_answers": 0
+  },
+  "elapsed_seconds": 0.6525523459999931
+}

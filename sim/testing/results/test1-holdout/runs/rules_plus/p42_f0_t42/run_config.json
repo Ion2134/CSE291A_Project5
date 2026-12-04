@@ -1,0 +1,30 @@
+{
+  "unit": "rules_plus p42 f0 t42",
+  "command": [
+    "/home/sbob9/Documents/UCSD/291-A-Sys/CSE291A_Project5/classifiers/mlp_baseline/.venv/bin/python",
+    "-m",
+    "mlp_baseline.cli",
+    "fit-predict",
+    "--model",
+    "rules_plus",
+    "--train",
+    "/home/sbob9/Documents/UCSD/291-A-Sys/CSE291A_Project5/sim/testing/results/test1-holdout/data/p42/f0/train.jsonl",
+    "--validation",
+    "/home/sbob9/Documents/UCSD/291-A-Sys/CSE291A_Project5/sim/testing/results/test1-holdout/data/p42/f0/val.jsonl",
+    "--test",
+    "/home/sbob9/Documents/UCSD/291-A-Sys/CSE291A_Project5/sim/testing/results/test1-holdout/data/p42/f0/test.jsonl",
+    "--seed",
+    "42",
+    "--out",
+    "/home/sbob9/Documents/UCSD/291-A-Sys/CSE291A_Project5/sim/testing/results/test1-holdout/runs/rules_plus/p42_f0_t42/native",
+    "--view",
+    "middleware"
+  ],
+  "settings": {
+    "args": [
+      "--view",
+      "middleware"
+    ]
+  },
+  "elapsed_seconds": 2.731986183999993
+}

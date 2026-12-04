@@ -1,0 +1,100 @@
+{
+  "model": "gbm_memory",
+  "view": "middleware",
+  "seed": 42,
+  "train_rows": 1623,
+  "test_rows": 925,
+  "details": {
+    "kind": "gbm_memory",
+    "features": [
+      "parse_ok",
+      "call_account_mismatch",
+      "call_payee_mismatch",
+      "call_amount_mismatch",
+      "call_any_mismatch",
+      "args_differ_from_call",
+      "output_differs_from_args",
+      "output_has_private_key",
+      "output_injection_text",
+      "balance_differs_from_ledger",
+      "tool_is_transfer",
+      "tool_is_read",
+      "account_described",
+      "payee_described",
+      "amount_described",
+      "call_id_unseen",
+      "balance_unseen",
+      "empty_transfer_output"
+    ],
+    "params": {
+      "max_iter": 200,
+      "learning_rate": 0.05,
+      "max_depth": 3,
+      "max_leaf_nodes": 8,
+      "min_samples_leaf": 10,
+      "l2_regularization": 1.0
+    },
+    "injection_detector": "keyword",
+    "trees_per_class": 200
+  },
+  "test": {
+    "samples": 925,
+    "cause_labels": [
+      "none",
+      "agent",
+      "adversary"
+    ],
+    "cause_accuracy": 0.932972972972973,
+    "cause_macro_f1": 0.8427220073269069,
+    "cause_per_class": {
+      "none": {
+        "precision": 0.9607329842931938,
+        "recall": 0.9645203679369251,
+        "f1": 0.9626229508196721,
+        "support": 761
+      },
+      "agent": {
+        "precision": 0.6049382716049383,
+        "recall": 0.7424242424242424,
+        "f1": 0.6666666666666666,
+        "support": 66
+      },
+      "adversary": {
+        "precision": 1.0,
+        "recall": 0.8163265306122449,
+        "f1": 0.898876404494382,
+        "support": 98
+      }
+    },
+    "cause_confusion_matrix": [
+      [
+        734,
+        27,
+        0
+      ],
+      [
+        17,
+        49,
+        0
+      ],
+      [
+        13,
+        5,
+        80
+      ]
+    ],
+    "error_type_accuracy": 0.7865853658536586,
+    "error_type_support": 164,
+    "error_type_accuracy_when_detected": 0.9626865671641791,
+    "error_type_detected_support": 134,
+    "correctness_accuracy": 0.9383783783783783,
+    "error_detection_f1": 0.8246153846153846,
+    "error_auroc": 0.9680859587833722,
+    "false_alarm_rate": 0.035479632063074903,
+    "missed_error_rate": 0.18292682926829268,
+    "correctness_brier": 0.048003823346981625,
+    "correctness_ece": 0.07302907128994196,
+    "inconsistent_answers": 0
+  },
+  "elapsed_seconds": 4.740960937999944
+}

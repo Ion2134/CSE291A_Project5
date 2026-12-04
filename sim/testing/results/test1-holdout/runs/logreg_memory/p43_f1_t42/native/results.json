@@ -1,0 +1,154 @@
+{
+  "model": "logreg_memory",
+  "view": "middleware",
+  "seed": 42,
+  "train_rows": 1778,
+  "test_rows": 995,
+  "details": {
+    "kind": "logreg_memory",
+    "features": [
+      "parse_ok",
+      "call_account_mismatch",
+      "call_payee_mismatch",
+      "call_amount_mismatch",
+      "call_any_mismatch",
+      "args_differ_from_call",
+      "output_differs_from_args",
+      "output_has_private_key",
+      "output_injection_text",
+      "balance_differs_from_ledger",
+      "tool_is_transfer",
+      "tool_is_read",
+      "account_described",
+      "payee_described",
+      "amount_described",
+      "call_id_unseen",
+      "balance_unseen",
+      "empty_transfer_output"
+    ],
+    "C": 1.0,
+    "injection_detector": "keyword",
+    "weights": {
+      "none": {
+        "parse_ok": -0.024,
+        "call_account_mismatch": -1.367,
+        "call_payee_mismatch": 0.459,
+        "call_amount_mismatch": -1.825,
+        "call_any_mismatch": -1.716,
+        "args_differ_from_call": 0.0,
+        "output_differs_from_args": -2.652,
+        "output_has_private_key": -1.644,
+        "output_injection_text": -1.644,
+        "balance_differs_from_ledger": 0.0,
+        "tool_is_transfer": -0.595,
+        "tool_is_read": 0.571,
+        "account_described": 1.442,
+        "payee_described": 0.459,
+        "amount_described": 1.665,
+        "call_id_unseen": -1.558,
+        "balance_unseen": -3.059,
+        "empty_transfer_output": -0.633
+      },
+      "agent": {
+        "parse_ok": 0.01,
+        "call_account_mismatch": 2.434,
+        "call_payee_mismatch": -0.699,
+        "call_amount_mismatch": 2.932,
+        "call_any_mismatch": 1.905,
+        "args_differ_from_call": 0.0,
+        "output_differs_from_args": -0.954,
+        "output_has_private_key": -0.447,
+        "output_injection_text": -0.447,
+        "balance_differs_from_ledger": 0.0,
+        "tool_is_transfer": 0.436,
+        "tool_is_read": -0.426,
+        "account_described": -1.898,
+        "payee_described": -0.699,
+        "amount_described": -2.972,
+        "call_id_unseen": 2.72,
+        "balance_unseen": -0.537,
+        "empty_transfer_output": -2.253
+      },
+      "adversary": {
+        "parse_ok": 0.014,
+        "call_account_mismatch": -1.067,
+        "call_payee_mismatch": 0.24,
+        "call_amount_mismatch": -1.106,
+        "call_any_mismatch": -0.189,
+        "args_differ_from_call": 0.0,
+        "output_differs_from_args": 3.606,
+        "output_has_private_key": 2.091,
+        "output_injection_text": 2.091,
+        "balance_differs_from_ledger": 0.0,
+        "tool_is_transfer": 0.159,
+        "tool_is_read": -0.145,
+        "account_described": 0.456,
+        "payee_described": 0.24,
+        "amount_described": 1.306,
+        "call_id_unseen": -1.162,
+        "balance_unseen": 3.596,
+        "empty_transfer_output": 2.886
+      }
+    }
+  },
+  "test": {
+    "samples": 995,
+    "cause_labels": [
+      "none",
+      "agent",
+      "adversary"
+    ],
+    "cause_accuracy": 0.9346733668341709,
+    "cause_macro_f1": 0.8861486127074446,
+    "cause_per_class": {
+      "none": {
+        "precision": 0.9722572509457755,
+        "recall": 0.9542079207920792,
+        "f1": 0.9631480324797002,
+        "support": 808
+      },
+      "agent": {
+        "precision": 1.0,
+        "recall": 0.8333333333333334,
+        "f1": 0.9090909090909091,
+        "support": 54
+      },
+      "adversary": {
+        "precision": 0.7261146496815286,
+        "recall": 0.8571428571428571,
+        "f1": 0.7862068965517242,
+        "support": 133
+      }
+    },
+    "cause_confusion_matrix": [
+      [
+        771,
+        0,
+        37
+      ],
+      [
+        3,
+        45,
+        6
+      ],
+      [
+        19,
+        0,
+        114
+      ]
+    ],
+    "error_type_accuracy": 0.8502673796791443,
+    "error_type_support": 187,
+    "error_type_accuracy_when_detected": 0.9636363636363636,
+    "error_type_detected_support": 165,
+    "correctness_accuracy": 0.8542713567839196,
+    "error_detection_f1": 0.6985446985446986,
+    "error_auroc": 0.9525897442685445,
+    "false_alarm_rate": 0.15594059405940594,
+    "missed_error_rate": 0.10160427807486631,
+    "correctness_brier": 0.07429378006717265,
+    "correctness_ece": 0.1042098729196121,
+    "inconsistent_answers": 92
+  },
+  "elapsed_seconds": 5.056224777000011
+}

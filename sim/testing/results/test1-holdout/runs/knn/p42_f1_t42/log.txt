@@ -1,0 +1,5 @@
+{
+  "model": "knn",
+  "test_rows": 1006,
+  "predictions": "/home/sbob9/Documents/UCSD/291-A-Sys/CSE291A_Project5/sim/testing/results/test1-holdout/runs/knn/p42_f1_t42/native/test_predictions.jsonl"
+}

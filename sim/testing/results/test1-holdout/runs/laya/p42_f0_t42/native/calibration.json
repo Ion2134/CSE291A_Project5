@@ -1,0 +1,17 @@
+{
+  "temperature": [
+    1.5407435894012451,
+    1.0,
+    1.9012110233306885
+  ],
+  "temperature_by_options": {},
+  "n_by_bucket": {
+    "noul:2": 270,
+    "choice:3-5": 270
+  },
+  "temperature_clamped": {},
+  "skipped_types": {},
+  "source": "validation only",
+  "minimum_items": 20,
+  "validation_sha256": "a349a64bdc3e439992bf2a4e5b8e738d1a1c52ecce01e0804ed96a8febe43090"
+}

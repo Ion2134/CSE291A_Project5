@@ -1,0 +1,17 @@
+{
+  "python": "classifiers/laya_finetuning/.venv/bin/python",
+  "args": [
+    "--max-len",
+    "2048",
+    "--batch-size",
+    "1",
+    "--grad-accum",
+    "16",
+    "--eval-batch-size",
+    "1",
+    "--epochs",
+    "2",
+    "--low-precision",
+    "bf16"
+  ]
+}

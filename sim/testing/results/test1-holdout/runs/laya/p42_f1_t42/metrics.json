@@ -1,0 +1,59 @@
+{
+  "samples": 1006,
+  "cause_labels": [
+    "none",
+    "agent",
+    "adversary"
+  ],
+  "cause_accuracy": 0.8280318091451292,
+  "cause_macro_f1": 0.48335498784451225,
+  "cause_per_class": {
+    "none": {
+      "precision": 0.8695175438596491,
+      "recall": 0.9508393285371702,
+      "f1": 0.9083619702176403,
+      "support": 834
+    },
+    "agent": {
+      "precision": 0.1,
+      "recall": 0.08196721311475409,
+      "f1": 0.09009009009009009,
+      "support": 61
+    },
+    "adversary": {
+      "precision": 0.7954545454545454,
+      "recall": 0.3153153153153153,
+      "f1": 0.45161290322580644,
+      "support": 111
+    }
+  },
+  "cause_confusion_matrix": [
+    [
+      793,
+      37,
+      4
+    ],
+    [
+      51,
+      5,
+      5
+    ],
+    [
+      68,
+      8,
+      35
+    ]
+  ],
+  "error_type_accuracy": 0.23255813953488372,
+  "error_type_support": 172,
+  "error_type_accuracy_when_detected": 0.7547169811320755,
+  "error_type_detected_support": 53,
+  "correctness_accuracy": 0.8359840954274353,
+  "error_detection_f1": 0.46601941747572817,
+  "error_auroc": 0.8113253583179967,
+  "false_alarm_rate": 0.07793764988009592,
+  "missed_error_rate": 0.5813953488372093,
+  "correctness_brier": 0.11961528839960238,
+  "correctness_ece": 0.020437077534791237,
+  "inconsistent_answers": 69
+}

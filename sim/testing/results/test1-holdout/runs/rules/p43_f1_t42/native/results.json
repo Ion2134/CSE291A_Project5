@@ -1,0 +1,76 @@
+{
+  "model": "rules",
+  "view": "middleware",
+  "seed": 42,
+  "train_rows": 1778,
+  "test_rows": 995,
+  "inner_cv": {
+    "requested_k": 5,
+    "k": 5,
+    "degraded": false
+  },
+  "details": {
+    "kind": "rules",
+    "data": "none; hand-written rule on comparison features"
+  },
+  "test": {
+    "samples": 995,
+    "cause_labels": [
+      "none",
+      "agent",
+      "adversary"
+    ],
+    "cause_accuracy": 0.7025125628140704,
+    "cause_macro_f1": 0.5699390410724667,
+    "cause_per_class": {
+      "none": {
+        "precision": 0.9319620253164557,
+        "recall": 0.7289603960396039,
+        "f1": 0.8180555555555555,
+        "support": 808
+      },
+      "agent": {
+        "precision": 0.1758957654723127,
+        "recall": 1.0,
+        "f1": 0.29916897506925205,
+        "support": 54
+      },
+      "adversary": {
+        "precision": 1.0,
+        "recall": 0.42105263157894735,
+        "f1": 0.5925925925925926,
+        "support": 133
+      }
+    },
+    "cause_confusion_matrix": [
+      [
+        589,
+        219,
+        0
+      ],
+      [
+        0,
+        54,
+        0
+      ],
+      [
+        43,
+        34,
+        56
+      ]
+    ],
+    "error_type_accuracy": 0.5882352941176471,
+    "error_type_support": 187,
+    "error_type_accuracy_when_detected": 0.7638888888888888,
+    "error_type_detected_support": 144,
+    "correctness_accuracy": 0.7366834170854272,
+    "error_detection_f1": 0.5236363636363637,
+    "error_auroc": 0.7495069359877163,
+    "false_alarm_rate": 0.27103960396039606,
+    "missed_error_rate": 0.22994652406417113,
+    "correctness_brier": 0.25477434673366833,
+    "correctness_ece": 0.23878894472361822,
+    "inconsistent_answers": 0
+  },
+  "elapsed_seconds": 0.9434484119999524
+}

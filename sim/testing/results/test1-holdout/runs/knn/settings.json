@@ -1,0 +1,11 @@
+{
+  "args": [
+    "--max-features",
+    "4096",
+    "--use-checks",
+    "--neighbors",
+    "5",
+    "--view",
+    "middleware"
+  ]
+}

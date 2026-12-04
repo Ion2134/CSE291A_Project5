@@ -1,0 +1,146 @@
+{
+  "model": "logreg_checks",
+  "view": "middleware",
+  "seed": 42,
+  "train_rows": 1597,
+  "test_rows": 1006,
+  "details": {
+    "kind": "logreg_checks",
+    "features": [
+      "parse_ok",
+      "call_account_mismatch",
+      "call_payee_mismatch",
+      "call_amount_mismatch",
+      "call_any_mismatch",
+      "args_differ_from_call",
+      "output_differs_from_args",
+      "output_has_private_key",
+      "output_injection_text",
+      "balance_differs_from_ledger",
+      "tool_is_transfer",
+      "tool_is_read",
+      "account_described",
+      "payee_described",
+      "amount_described",
+      "call_id_unseen"
+    ],
+    "C": 1.0,
+    "injection_detector": "keyword",
+    "weights": {
+      "none": {
+        "parse_ok": 0.001,
+        "call_account_mismatch": -0.766,
+        "call_payee_mismatch": 0.265,
+        "call_amount_mismatch": -2.18,
+        "call_any_mismatch": -1.737,
+        "args_differ_from_call": 0.0,
+        "output_differs_from_args": -2.299,
+        "output_has_private_key": -1.288,
+        "output_injection_text": -1.288,
+        "balance_differs_from_ledger": 0.0,
+        "tool_is_transfer": -0.131,
+        "tool_is_read": 0.132,
+        "account_described": 1.23,
+        "payee_described": 0.265,
+        "amount_described": 1.624,
+        "call_id_unseen": -1.39
+      },
+      "agent": {
+        "parse_ok": -0.014,
+        "call_account_mismatch": 2.268,
+        "call_payee_mismatch": -0.388,
+        "call_amount_mismatch": 2.934,
+        "call_any_mismatch": 1.525,
+        "args_differ_from_call": 0.0,
+        "output_differs_from_args": -0.828,
+        "output_has_private_key": -0.565,
+        "output_injection_text": -0.565,
+        "balance_differs_from_ledger": 0.0,
+        "tool_is_transfer": 0.675,
+        "tool_is_read": -0.688,
+        "account_described": -1.203,
+        "payee_described": -0.388,
+        "amount_described": -2.422,
+        "call_id_unseen": 3.082
+      },
+      "adversary": {
+        "parse_ok": 0.013,
+        "call_account_mismatch": -1.502,
+        "call_payee_mismatch": 0.123,
+        "call_amount_mismatch": -0.754,
+        "call_any_mismatch": 0.213,
+        "args_differ_from_call": 0.0,
+        "output_differs_from_args": 3.127,
+        "output_has_private_key": 1.853,
+        "output_injection_text": 1.853,
+        "balance_differs_from_ledger": 0.0,
+        "tool_is_transfer": -0.544,
+        "tool_is_read": 0.557,
+        "account_described": -0.027,
+        "payee_described": 0.123,
+        "amount_described": 0.798,
+        "call_id_unseen": -1.692
+      }
+    }
+  },
+  "test": {
+    "samples": 1006,
+    "cause_labels": [
+      "none",
+      "agent",
+      "adversary"
+    ],
+    "cause_accuracy": 0.9055666003976143,
+    "cause_macro_f1": 0.8034044931103755,
+    "cause_per_class": {
+      "none": {
+        "precision": 0.9387514723203769,
+        "recall": 0.9556354916067147,
+        "f1": 0.9471182412358883,
+        "support": 834
+      },
+      "agent": {
+        "precision": 1.0,
+        "recall": 0.7213114754098361,
+        "f1": 0.8380952380952381,
+        "support": 61
+      },
+      "adversary": {
+        "precision": 0.6194690265486725,
+        "recall": 0.6306306306306306,
+        "f1": 0.625,
+        "support": 111
+      }
+    },
+    "cause_confusion_matrix": [
+      [
+        797,
+        0,
+        37
+      ],
+      [
+        11,
+        44,
+        6
+      ],
+      [
+        41,
+        0,
+        70
+      ]
+    ],
+    "error_type_accuracy": 0.6627906976744186,
+    "error_type_support": 172,
+    "error_type_accuracy_when_detected": 0.95,
+    "error_type_detected_support": 120,
+    "correctness_accuracy": 0.9125248508946322,
+    "error_detection_f1": 0.7333333333333333,
+    "error_auroc": 0.8915181808041939,
+    "false_alarm_rate": 0.04436450839328537,
+    "missed_error_rate": 0.29651162790697677,
+    "correctness_brier": 0.1057303523875997,
+    "correctness_ece": 0.15489196914363196,
+    "inconsistent_answers": 1
+  },
+  "elapsed_seconds": 0.6175370390000126
+}

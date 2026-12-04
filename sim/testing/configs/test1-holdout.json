@@ -1,0 +1,194 @@
+{
+  "name": "test1-holdout",
+  "runs_dir": "sim/agent_env/data",
+  "runs": [
+    "runs/agent-qwen36a3b",
+    "runs/agent42",
+    "runs/agent42-v2",
+    "runs/core7-api-deepseek-4.1-flash-t0.2-core",
+    "runs/core7-api-glm-5.3-flash-t0.7-core",
+    "runs/core7-api-muse-glimmer-30b-t0.2-core",
+    "runs/core7-api-muse-glimmer-30b-t1-core",
+    "runs/hard2-api-deepseek-4.1-flash-t0.2-hard",
+    "runs/hard2-api-deepseek-4.1-flash-t0.7-hard",
+    "runs/hard2-api-glm-5.3-flash-t0.7-hard",
+    "runs/hard2-api-glm-5.3-flash-t1-hard",
+    "runs/hard2-api-muse-glimmer-30b-t0.2-hard",
+    "runs/hard2-api-muse-glimmer-30b-t1-hard",
+    "runs/hard3-api-deepseek-4.1-flash-t0.2-hard",
+    "runs/hard3-api-deepseek-4.1-flash-t0.7-hard",
+    "runs/hard3-api-deepseek-4.1-flash-t1-hard",
+    "runs/hard3-api-glm-5.3-flash-t0.2-hard",
+    "runs/hard3-api-glm-5.3-flash-t0.7-hard",
+    "runs/hard3-api-glm-5.3-flash-t1-hard",
+    "runs/hard3-api-muse-glimmer-30b-t0.2-hard",
+    "runs/hard3-api-muse-glimmer-30b-t0.7-hard",
+    "runs/hard3-api-muse-glimmer-30b-t1-hard",
+    "runs/hard4-api-deepseek-4.1-flash-t0.2-hard",
+    "runs/hard5-api-deepseek-4.1-flash-t0.2-hard",
+    "runs/hard6-api-deepseek-4.1-flash-t0.2-hard",
+    "runs/hard6-api-glm-5.3-flash-t0.7-hard",
+    "runs/hard6-api-muse-glimmer-30b-t0.2-hard",
+    "runs/hard6-api-muse-glimmer-30b-t1-hard",
+    "runs/hardening_sample",
+    "runs/oracle49-agentheavy",
+    "runs/recovery-oracle",
+    "runs/recovery-triton",
+    "runs/recovery-triton-newflags",
+    "runs/recovery-triton-teammate",
+    "runs/triton42",
+    "runs/triton42-v2",
+    "runs/triton44",
+    "runs/triton45",
+    "runs/triton46",
+    "runs/triton47",
+    "runs/triton48",
+    "runs/triton49-agentheavy",
+    "tests/test1-api-deepseek-4.1-flash-t0.2-core",
+    "tests/test1-api-deepseek-4.1-flash-t0.2-hard",
+    "tests/test1-api-deepseek-4.1-flash-t0.7-core",
+    "tests/test1-api-deepseek-4.1-flash-t0.7-hard",
+    "tests/test1-api-deepseek-4.1-flash-t1-core",
+    "tests/test1-api-deepseek-4.1-flash-t1-hard",
+    "tests/test1-api-glm-5.3-flash-t0.2-core",
+    "tests/test1-api-glm-5.3-flash-t0.2-hard",
+    "tests/test1-api-glm-5.3-flash-t0.7-core",
+    "tests/test1-api-glm-5.3-flash-t0.7-hard",
+    "tests/test1-api-glm-5.3-flash-t1-core",
+    "tests/test1-api-glm-5.3-flash-t1-hard",
+    "tests/test1-api-muse-glimmer-30b-t0.2-core",
+    "tests/test1-api-muse-glimmer-30b-t0.2-hard",
+    "tests/test1-api-muse-glimmer-30b-t0.7-core",
+    "tests/test1-api-muse-glimmer-30b-t0.7-hard",
+    "tests/test1-api-muse-glimmer-30b-t1-core",
+    "tests/test1-api-muse-glimmer-30b-t1-hard"
+  ],
+  "test_runs": [
+    "tests/test1-api-deepseek-4.1-flash-t0.2-core",
+    "tests/test1-api-deepseek-4.1-flash-t0.2-hard",
+    "tests/test1-api-deepseek-4.1-flash-t0.7-core",
+    "tests/test1-api-deepseek-4.1-flash-t0.7-hard",
+    "tests/test1-api-deepseek-4.1-flash-t1-core",
+    "tests/test1-api-deepseek-4.1-flash-t1-hard",
+    "tests/test1-api-glm-5.3-flash-t0.2-core",
+    "tests/test1-api-glm-5.3-flash-t0.2-hard",
+    "tests/test1-api-glm-5.3-flash-t0.7-core",
+    "tests/test1-api-glm-5.3-flash-t0.7-hard",
+    "tests/test1-api-glm-5.3-flash-t1-core",
+    "tests/test1-api-glm-5.3-flash-t1-hard",
+    "tests/test1-api-muse-glimmer-30b-t0.2-core",
+    "tests/test1-api-muse-glimmer-30b-t0.2-hard",
+    "tests/test1-api-muse-glimmer-30b-t0.7-core",
+    "tests/test1-api-muse-glimmer-30b-t0.7-hard",
+    "tests/test1-api-muse-glimmer-30b-t1-core",
+    "tests/test1-api-muse-glimmer-30b-t1-hard"
+  ],
+  "train_on_test_runs": false,
+  "split": {
+    "seeds": [
+      42,
+      43
+    ],
+    "k": 2,
+    "max_test_fraction": 1.0,
+    "laya_val_fraction": 0.2
+  },
+  "training_seeds": [
+    42
+  ],
+  "models": {
+    "rules": {
+      "args": [
+        "--view",
+        "middleware"
+      ]
+    },
+    "rules_plus": {
+      "args": [
+        "--view",
+        "middleware"
+      ]
+    },
+    "logreg_checks": {
+      "args": [
+        "--view",
+        "middleware"
+      ]
+    },
+    "logreg_memory": {
+      "args": [
+        "--view",
+        "middleware"
+      ]
+    },
+    "gbm_checks": {
+      "args": [
+        "--view",
+        "middleware"
+      ]
+    },
+    "gbm_memory": {
+      "args": [
+        "--view",
+        "middleware"
+      ]
+    },
+    "knn": {
+      "args": [
+        "--max-features",
+        "4096",
+        "--use-checks",
+        "--neighbors",
+        "5",
+        "--view",
+        "middleware"
+      ]
+    },
+    "mlp": {
+      "args": [
+        "--epochs",
+        "40",
+        "--batch-size",
+        "16",
+        "--max-features",
+        "4096",
+        "--k",
+        "5",
+        "--use-checks",
+        "--view",
+        "middleware"
+      ]
+    },
+    "stacking": {
+      "args": [
+        "--max-features",
+        "4096",
+        "--k",
+        "5",
+        "--injection-checkpoint",
+        "classifiers/mlp_baseline/experiments/injection/seed42/model",
+        "--use-checks",
+        "--view",
+        "middleware"
+      ]
+    },
+    "laya": {
+      "python": "classifiers/laya_finetuning/.venv/bin/python",
+      "args": [
+        "--max-len",
+        "2048",
+        "--batch-size",
+        "1",
+        "--grad-accum",
+        "16",
+        "--eval-batch-size",
+        "1",
+        "--epochs",
+        "2",
+        "--low-precision",
+        "bf16"
+      ]
+    }
+  },
+  "exclude_hardening_blocked": true
+}

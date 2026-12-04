@@ -1,0 +1,83 @@
+{
+  "task": "banking",
+  "best_epoch": 1,
+  "best_validation_cross_entropy": 0.3198652461448408,
+  "epochs_completed": 2,
+  "elapsed_seconds": 898.3153667819997,
+  "checkpoint_reload_verified": true,
+  "test": {
+    "output_correct": {
+      "rows": 1006,
+      "labels": [
+        false,
+        true
+      ],
+      "accuracy": 0.8349900596421471,
+      "macro_f1": 0.6834919070543194,
+      "per_class_f1": [
+        0.4645161290322581,
+        0.9024676850763808
+      ],
+      "class_support": [
+        172,
+        834
+      ],
+      "confusion_matrix": [
+        [
+          72,
+          100
+        ],
+        [
+          66,
+          768
+        ]
+      ],
+      "log_loss": 0.3864343353782093,
+      "auroc": 0.8113253583179968,
+      "brier": 0.11961528839960238,
+      "false_positive_rate": 0.5813953488372093,
+      "false_negative_rate": 0.07913669064748201
+    },
+    "cause": {
+      "rows": 1006,
+      "labels": [
+        "none",
+        "agent",
+        "adversary"
+      ],
+      "accuracy": 0.8280318091451292,
+      "macro_f1": 0.48335498784451225,
+      "per_class_f1": [
+        0.9083619702176403,
+        0.09009009009009009,
+        0.45161290322580644
+      ],
+      "class_support": [
+        834,
+        61,
+        111
+      ],
+      "confusion_matrix": [
+        [
+          793,
+          37,
+          4
+        ],
+        [
+          51,
+          5,
+          5
+        ],
+        [
+          68,
+          8,
+          35
+        ]
+      ],
+      "log_loss": 0.4641130527270998
+    }
+  },
+  "warnings": [
+    "Banking data has 2603 unique cases across 10 request groups; development results only."
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "unit": "logreg_checks p43 f1 t42",
+  "command": [
+    "/home/sbob9/Documents/UCSD/291-A-Sys/CSE291A_Project5/classifiers/mlp_baseline/.venv/bin/python",
+    "classifiers/logreg_baseline/fit_predict.py",
+    "--model",
+    "logreg_checks",
+    "--train",
+    "/home/sbob9/Documents/UCSD/291-A-Sys/CSE291A_Project5/sim/testing/results/test1-holdout/data/p43/f1/train.jsonl",
+    "--validation",
+    "/home/sbob9/Documents/UCSD/291-A-Sys/CSE291A_Project5/sim/testing/results/test1-holdout/data/p43/f1/val.jsonl",
+    "--test",
+    "/home/sbob9/Documents/UCSD/291-A-Sys/CSE291A_Project5/sim/testing/results/test1-holdout/data/p43/f1/test.jsonl",
+    "--seed",
+    "42",
+    "--out",
+    "/home/sbob9/Documents/UCSD/291-A-Sys/CSE291A_Project5/sim/testing/results/test1-holdout/runs/logreg_checks/p43_f1_t42/native",
+    "--view",
+    "middleware"
+  ],
+  "settings": {
+    "args": [
+      "--view",
+      "middleware"
+    ]
+  },
+  "elapsed_seconds": 1.4562370410000085
+}

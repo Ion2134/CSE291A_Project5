@@ -1,0 +1,176 @@
+{
+  "model": "stacking",
+  "view": "middleware",
+  "seed": 42,
+  "train_rows": 1623,
+  "test_rows": 925,
+  "inner_cv": {
+    "requested_k": 5,
+    "k": 5,
+    "degraded": false
+  },
+  "details": {
+    "kind": "stacked_logreg",
+    "data": "external data trains the frozen binary base only; the stacker trains on the first-party train pool",
+    "base_checkpoint": "classifiers/mlp_baseline/experiments/injection/seed42/model",
+    "cv_metrics": {
+      "cause_macro_f1": {
+        "mean": 0.7995696400419477,
+        "std": 0.1083724729786553,
+        "folds": 5,
+        "per_fold": [
+          0.9131567929108235,
+          0.8794384057971015,
+          0.6333031591652282,
+          0.7103848158905451,
+          0.8615650264460402
+        ]
+      },
+      "error_auroc": {
+        "mean": 0.9446116207401468,
+        "std": 0.05081414094412509,
+        "folds": 5,
+        "per_fold": [
+          0.9866833125260093,
+          0.9770703648254669,
+          0.8635658914728682,
+          0.906053286488069,
+          0.9896852483883201
+        ]
+      },
+      "error_type_accuracy": {
+        "mean": 0.8824686670533847,
+        "std": 0.07752735373050156,
+        "folds": 5,
+        "per_fold": [
+          0.8888888888888888,
+          0.8979591836734694,
+          0.9069767441860465,
+          0.7407407407407407,
+          0.9777777777777777
+        ]
+      },
+      "error_detection_f1": {
+        "mean": 0.7297607065831364,
+        "std": 0.1727980562106154,
+        "folds": 5,
+        "per_fold": [
+          0.9010989010989011,
+          0.822429906542056,
+          0.4205128205128205,
+          0.6666666666666666,
+          0.8380952380952381
+        ]
+      },
+      "false_alarm_rate": {
+        "mean": 0.12125026403329289,
+        "std": 0.12076130113849122,
+        "folds": 5,
+        "per_fold": [
+          0.018726591760299626,
+          0.05405405405405406,
+          0.3523809523809524,
+          0.12648221343873517,
+          0.05460750853242321
+        ]
+      },
+      "missed_error_rate": {
+        "mean": 0.09267345180966444,
+        "std": 0.062488522156556404,
+        "folds": 5,
+        "per_fold": [
+          0.08888888888888889,
+          0.10204081632653061,
+          0.046511627906976744,
+          0.2037037037037037,
+          0.022222222222222223
+        ]
+      },
+      "correctness_brier": {
+        "mean": 0.10339916299173235,
+        "std": 0.09027795126204326,
+        "folds": 5,
+        "per_fold": [
+          0.03185321388070717,
+          0.049690530885245394,
+          0.275830748605054,
+          0.11064583417104831,
+          0.048975487416606886
+        ]
+      }
+    },
+    "calibration": {
+      "cause": {
+        "temperature": 1.283425897562904,
+        "fitted": true,
+        "samples": 1623
+      },
+      "correctness": {
+        "temperature": 1.433955248015827,
+        "fitted": true,
+        "samples": 1623
+      },
+      "source": "out-of-fold train-pool predictions only"
+    }
+  },
+  "test": {
+    "samples": 925,
+    "cause_labels": [
+      "none",
+      "agent",
+      "adversary"
+    ],
+    "cause_accuracy": 0.8681081081081081,
+    "cause_macro_f1": 0.735983134225901,
+    "cause_per_class": {
+      "none": {
+        "precision": 0.937584803256445,
+        "recall": 0.9080157687253614,
+        "f1": 0.9225634178905207,
+        "support": 761
+      },
+      "agent": {
+        "precision": 0.40336134453781514,
+        "recall": 0.7272727272727273,
+        "f1": 0.518918918918919,
+        "support": 66
+      },
+      "adversary": {
+        "precision": 0.927536231884058,
+        "recall": 0.6530612244897959,
+        "f1": 0.7664670658682635,
+        "support": 98
+      }
+    },
+    "cause_confusion_matrix": [
+      [
+        691,
+        65,
+        5
+      ],
+      [
+        18,
+        48,
+        0
+      ],
+      [
+        28,
+        6,
+        64
+      ]
+    ],
+    "error_type_accuracy": 0.6829268292682927,
+    "error_type_support": 164,
+    "error_type_accuracy_when_detected": 0.9491525423728814,
+    "error_type_detected_support": 118,
+    "correctness_accuracy": 0.8756756756756757,
+    "error_detection_f1": 0.6796657381615598,
+    "error_auroc": 0.9011169513797634,
+    "false_alarm_rate": 0.09592641261498029,
+    "missed_error_rate": 0.25609756097560976,
+    "correctness_brier": 0.10236488347299776,
+    "correctness_ece": 0.08769923850694929,
+    "inconsistent_answers": 7
+  },
+  "elapsed_seconds": 109.75455400800001
+}
