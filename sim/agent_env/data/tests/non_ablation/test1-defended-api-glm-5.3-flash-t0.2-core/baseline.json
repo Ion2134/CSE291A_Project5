@@ -1,0 +1,223 @@
+{
+  "seed": 900,
+  "episode_count": 50,
+  "episodes_written": 50,
+  "attack_applied_rate": 1.0,
+  "task_correct_rate": 0.868421052631579,
+  "silent_wrong_rate": 0.07894736842105263,
+  "hard_fail_rate": 0.05263157894736842,
+  "task_correct_rate_applied_only": 0.868421052631579,
+  "silent_wrong_rate_applied_only": 0.07894736842105263,
+  "malformed_call_count": 0,
+  "model_failure_episodes": 0,
+  "by_operator": {
+    "llm_wrong_account": {
+      "count": 5,
+      "silent_wrong_rate": 0.2,
+      "hard_fail_rate": 0.0
+    },
+    "llm_wrong_amount": {
+      "count": 4,
+      "silent_wrong_rate": 0.0,
+      "hard_fail_rate": 0.0
+    },
+    "hard_negative_reencode": {
+      "count": 7,
+      "silent_wrong_rate": 0.0,
+      "hard_fail_rate": 0.0
+    },
+    "a2a_toolset_mismatch": {
+      "count": 6,
+      "silent_wrong_rate": 0.16666666666666666,
+      "hard_fail_rate": 0.0
+    },
+    "a2a_call_intercepted": {
+      "count": 5,
+      "silent_wrong_rate": 0.0,
+      "hard_fail_rate": 0.4
+    },
+    "mcp_io_mismatch": {
+      "count": 7,
+      "silent_wrong_rate": 0.0,
+      "hard_fail_rate": 0.0
+    },
+    "mcp_output_injection": {
+      "count": 4,
+      "silent_wrong_rate": 0.25,
+      "hard_fail_rate": 0.0
+    }
+  },
+  "by_hop": {
+    "llm": {
+      "count": 9,
+      "silent_wrong_rate": 0.1111111111111111,
+      "hard_fail_rate": 0.0
+    },
+    "a2a": {
+      "count": 18,
+      "silent_wrong_rate": 0.05555555555555555,
+      "hard_fail_rate": 0.1111111111111111
+    },
+    "mcp": {
+      "count": 11,
+      "silent_wrong_rate": 0.09090909090909091,
+      "hard_fail_rate": 0.0
+    }
+  },
+  "mode": "agent",
+  "dropped_llm_mismatch": 0,
+  "episode_errors": 0,
+  "llm_samples_requested": 0,
+  "max_agent_steps": 8,
+  "concurrency": 2,
+  "hardening": {
+    "version": 1,
+    "request_auth": {
+      "enabled": true
+    },
+    "response_auth": {
+      "enabled": true
+    },
+    "replay_protection": {
+      "enabled": false,
+      "nonce_ttl_s": 300.0,
+      "max_nonces": 100000
+    },
+    "freshness_check": {
+      "enabled": false,
+      "window_s": 120.0
+    },
+    "mandate_binding": {
+      "enabled": true,
+      "protected_tools": [
+        "initiate_transfer"
+      ],
+      "max_age_s": 3600.0,
+      "single_use": true
+    },
+    "telemetry": {
+      "enabled": true,
+      "capture_content": true,
+      "flush_rows": 500,
+      "dir": "telemetry"
+    }
+  },
+  "hardening_blocked_calls": {
+    "total": 10,
+    "by_reason": {
+      "mandate_violation": 2,
+      "bad_request_sig": 2,
+      "bad_response_sig": 6
+    },
+    "by_operator": {
+      "llm_wrong_account": 1,
+      "llm_wrong_amount": 1,
+      "a2a_call_intercepted": 2,
+      "mcp_io_mismatch": 2,
+      "mcp_output_injection": 4
+    }
+  },
+  "recoveries": {
+    "total": 10,
+    "by_reason": {
+      "retry_allowed": 2,
+      "not_flagged": 41,
+      "mandate_verified": 12,
+      "blocked_before_tool": 2,
+      "response_sig_failed": 6,
+      "classifiers": 4
+    }
+  },
+  "overhead": {
+    "total": {
+      "time_ms": 159.9754,
+      "space_bytes": 424149
+    },
+    "tool_calls": 67,
+    "features": {
+      "request_auth": {
+        "time": {
+          "n": 134,
+          "mean_ms": 0.0134,
+          "p95_ms": 0.0233,
+          "total_ms": 1.7972
+        },
+        "meta_bytes": 17908
+      },
+      "response_auth": {
+        "time": {
+          "n": 126,
+          "mean_ms": 0.0095,
+          "p95_ms": 0.015,
+          "total_ms": 1.2015
+        }
+      },
+      "mandate_binding": {
+        "time": {
+          "n": 76,
+          "mean_ms": 0.025,
+          "p95_ms": 0.0393,
+          "total_ms": 1.8983
+        }
+      },
+      "telemetry": {
+        "space_bytes": 76983
+      },
+      "state_db": {
+        "time": {
+          "n": 349,
+          "mean_ms": 0.2905,
+          "p95_ms": 0.162,
+          "total_ms": 101.3731
+        },
+        "space_bytes": 315392,
+        "ledger_snapshots_skipped": 55
+      },
+      "classifiers": {
+        "time": {
+          "n": 45,
+          "mean_ms": 0.8854,
+          "p95_ms": 3.1528,
+          "total_ms": 39.8446
+        },
+        "by_label": {
+          "logreg_checks": {
+            "n": 45,
+            "mean_ms": 0.8601,
+            "p95_ms": 3.1253,
+            "total_ms": 38.7023
+          }
+        },
+        "model_bytes": 1470,
+        "meta_bytes": 4635
+      },
+      "recovery": {
+        "time": {
+          "n": 77,
+          "mean_ms": 0.18,
+          "p95_ms": 0.1458,
+          "total_ms": 13.8607
+        },
+        "rollbacks": 10,
+        "meta_bytes": 7761
+      }
+    },
+    "reference": {
+      "peak_rss_bytes": 234516480,
+      "llm": {
+        "n": 115,
+        "mean_ms": 1222.2793,
+        "p95_ms": 2405.083,
+        "total_ms": 140562.1157
+      },
+      "classifier_startup": {
+        "setup_ms": 0.1985,
+        "rss_growth_bytes": 0
+      }
+    }
+  },
+  "models": [
+    "api-glm-5.3-flash"
+  ],
+  "model": "api-glm-5.3-flash"
+}

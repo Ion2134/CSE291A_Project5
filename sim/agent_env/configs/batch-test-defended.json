@@ -1,0 +1,37 @@
+{
+  "name": "test1-defended",
+  "models": [
+    "api-glm-5.3-flash",
+    "api-muse-glimmer-30b",
+    "api-deepseek-4.1-flash"
+  ],
+  "temperatures": [
+    0.2,
+    0.7,
+    1.0
+  ],
+  "task_sets": [
+    "core",
+    "hard"
+  ],
+  "task_sample": "parameterized",
+  "episodes": 50,
+  "max_episodes": 900,
+  "sample_seed": 0,
+  "base_seed": 900,
+  "backend": "triton",
+  "concurrency": 2,
+  "runs_dir": "data/tests/non_ablation",
+  "hardening": "configs/hardening-ablation-all.json",
+  "state_db": true,
+  "recovery": true,
+  "max_recoveries": 2,
+  "retry_refused": true,
+  "overhead": true,
+  "recovery_classifiers": [
+    {
+      "name": "logreg_checks",
+      "pretrained": "sim/agent_env/data/tests/ablation/ablation1/models/logreg_checks.pkl"
+    }
+  ]
+}
