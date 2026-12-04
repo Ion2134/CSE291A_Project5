@@ -445,6 +445,7 @@ async def run_episodes(config: RunConfig, out_dir: Path) -> dict[str, Any]:
     out_dir.mkdir(parents=True, exist_ok=True)
     load_dotenv()  # encrypted MCP hardening key lives in agent_env/.env
     runtime = HardeningRuntime.build(config.hardening)
+    _clear_old_telemetry(out_dir, config.hardening.telemetry)
     telemetry = GenAITelemetry(config.hardening.telemetry, out_dir)
     try:
         return await _run_episodes(config, out_dir, runtime, telemetry)
@@ -513,6 +514,17 @@ async def _run_episodes(
         "out_dir": str(out_dir),
         "baseline": baseline,
     }
+
+
+def _clear_old_telemetry(out_dir: Path, telemetry: TelemetryConfig) -> None:
+    """Delete telemetry part files a previous run left in this run's folder (an ``--overwrite`` rerun,
+    or a run that was interrupted). The exporter only ever adds part files and the reader reads them
+    all, so without this the old run's spans would mix into this one's. A telemetry folder outside
+    the run folder (an absolute ``dir``) may be shared, so it is left alone."""
+    folder = (out_dir / telemetry.dir).resolve()
+    if folder.is_dir() and folder.is_relative_to(out_dir.resolve()):
+        for part in folder.glob("part-*.parquet"):
+            part.unlink()
 
 
 def _open_state_db(out_dir: Path):
