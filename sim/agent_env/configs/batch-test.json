@@ -10,5 +10,5 @@
   "base_seed": 900,
   "backend": "triton",
   "concurrency": 2,
-  "runs_dir": "data/tests"
+  "runs_dir": "data/tests/non_ablation"
 }

@@ -75,7 +75,7 @@ Flash, t=0.7), attacks, seeds and 50 episodes per config on core and hard; `fina
 ```bash
 .venv/bin/python scripts/run_ablation.py hardening     # 7 configs x 2 task sets
 .venv/bin/python scripts/run_ablation.py recovery      # 4 configs x 2 task sets
-.venv/bin/python scripts/analyze_ablation.py           # tables -> data/tests/ablation1/report.md
+.venv/bin/python scripts/analyze_ablation.py           # tables -> data/tests/ablation/ablation1/report.md
 .venv/bin/python scripts/run_ablation.py final \
   --hardening all \
   --recovery rollback_2
@@ -85,7 +85,7 @@ Flash, t=0.7), attacks, seeds and 50 episodes per config on core and hard; `fina
 Add `--dry-run` to list the runs, `--llm-backend oracle --episodes 5` for a free check, `--name` for a separate
 ablation (pass the same `--name` to the analysis). Finished runs are skipped, so rerun the same command to
 resume. Training and test data stay in separate folders: the classifier is trained once on every run in
-`data/runs` (the existing synthesized data), and the ablation's own runs, the test set, go to `data/tests/<name>/`.
+`data/runs` (the existing synthesized data), and the ablation's own runs, the test set, go to `data/tests/ablation/<name>/` (other test runs, like the `batch-test.json` batch, go to `data/tests/non_ablation/`).
 
 ## Look at the results
 

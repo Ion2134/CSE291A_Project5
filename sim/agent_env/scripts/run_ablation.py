@@ -10,7 +10,7 @@ Every run uses the same agent, temperature, attack mix, task sets and seed, so a
 tasks and attacks. `final` uses its own seed: the best configs were picked by looking at the sub-ablation
 results, so they are compared on episodes that played no part in that choice.
 
-Runs go to data/tests/<name>/<stage>/<config>-<task set>/, kept apart from the training runs in data/runs.
+Runs go to data/tests/ablation/<name>/<stage>/<config>-<task set>/, kept apart from the training runs in data/runs.
 A finished run is skipped, so rerunning a command resumes it; --dry-run lists the runs without running them.
 
 Recovery runs use logreg_checks, trained once on every run in data/runs when the ablation starts (the run
@@ -113,7 +113,7 @@ class Conditions:
     episodes: int = 50
     task_sets: tuple[str, ...] = ("core", "hard")
     task_sample: Literal["fixed", "parameterized"] = "parameterized"
-    seed: int = 42           # both sub-ablations
+    seed: int = 2042         # both sub-ablations (no training run in data/runs used it)
     final_seed: int = 1042   # the final on/off runs
 
 
@@ -122,7 +122,7 @@ class Paths:
     """Where an ablation reads its training runs and writes its own runs."""
 
     name: str = "ablation1"
-    root: Path = AGENT_ENV / "data" / "tests"     # test runs: kept apart from the training runs below
+    root: Path = AGENT_ENV / "data" / "tests" / "ablation"  # test runs: kept apart from the training runs below
     runs_dir: Path = AGENT_ENV / "data" / "runs"   # every run here becomes training data
     train: Path | None = None                       # a ready training file instead of merging runs_dir
 
@@ -310,7 +310,7 @@ def shared_options() -> argparse.ArgumentParser:
     agent, conditions, paths = Agent(), Conditions(), Paths()
     shared = argparse.ArgumentParser(add_help=False)
     # Which ablation, and where.
-    shared.add_argument("--name", default=paths.name, help="ablation name; its runs go to data/tests/<name>")
+    shared.add_argument("--name", default=paths.name, help="ablation name; its runs go to data/tests/ablation/<name>")
     shared.add_argument("--root", default=str(paths.root), help=argparse.SUPPRESS)
     shared.add_argument("--runs-dir", default=str(paths.runs_dir), help=argparse.SUPPRESS)
     shared.add_argument("--train", help="classifier training rows (default: every run in data/runs, merged once)")
