@@ -65,6 +65,28 @@ instead of training: `python ../../recovery/recovery_classifiers.py pretrain --s
 | `--hardening-config` | MCP signing preset: `default`, `all_on`, `all_off`, `request_only`, `response_only`, or a file |
 | `--out` | Run folder |
 
+## Ablation
+
+`sim/agent_env/scripts/run_ablation.py` runs the hardening sub-ablation (recovery off), the recovery
+sub-ablation (hardening off), and then your chosen best of each on vs everything off. Same agent (DeepSeek 4.1
+Flash, t=0.7), attacks, seeds and 50 episodes per config on core and hard; `final` uses a new seed.
+`analyze_ablation.py` then reads the finished runs and writes the tables.
+
+```bash
+.venv/bin/python scripts/run_ablation.py hardening     # 7 configs x 2 task sets
+.venv/bin/python scripts/run_ablation.py recovery      # 4 configs x 2 task sets
+.venv/bin/python scripts/analyze_ablation.py           # tables -> data/tests/ablation1/report.md
+.venv/bin/python scripts/run_ablation.py final \
+  --hardening all \
+  --recovery rollback_2
+.venv/bin/python scripts/analyze_ablation.py           # again, now with the final table
+```
+
+Add `--dry-run` to list the runs, `--llm-backend oracle --episodes 5` for a free check, `--name` for a separate
+ablation (pass the same `--name` to the analysis). Finished runs are skipped, so rerun the same command to
+resume. Training and test data stay in separate folders: the classifier is trained once on every run in
+`data/runs` (the existing synthesized data), and the ablation's own runs, the test set, go to `data/tests/<name>/`.
+
 ## Look at the results
 
 The whole breakdown in one go: every call sorted by outcome (caught, blocked, false positive, missed),
