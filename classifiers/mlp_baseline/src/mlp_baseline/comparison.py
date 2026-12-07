@@ -3,7 +3,7 @@
 Scenario A (``mlp``) and scenario B (``stacking``) share the same inner cross-validation folds,
 are trained on the train pool and scored once on the same held-out test rows, next to a
 majority baseline. Superseded by the unified tester (many splits); kept to reproduce
-``archive/agent-comparison``.
+``archive/mlp_baseline/agent-comparison`` (repo root).
 """
 from __future__ import annotations
 

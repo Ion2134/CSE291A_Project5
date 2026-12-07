@@ -112,7 +112,7 @@ All under `experiments/injection/`:
 - `seedN/train.log`, `seedN/history.csv`: console output and per-epoch losses from standalone reproduction.
 - `seedN/results.json`, `summary.json`, `metrics.csv`: per-seed results, the cross-seed summary, and a compact CSV.
 
-The banking development metrics are in `archive/banking-dev/report/`. `RELEASE.json` holds
+The banking development metrics are in `archive/mlp_baseline/banking-dev/report/` (repo root). `RELEASE.json` holds
 checksums for code, data, models, logs, reports, and source notices.
 
 At release, the standalone package passed **18 focused tests** and the unchanged simulator **44 tests**.

@@ -65,8 +65,8 @@ JSON list. Each entry is a name, or a dict with the name and its inputs:
 [
   "oracle",
   "rules",
-  {"name": "logreg_checks", "train": "sim/testing/results/agent-v8-logreg/data/p42/f0/train.jsonl"},
-  {"name": "logreg_checks", "label": "logreg_ngram", "train": "sim/testing/results/agent-v8-logreg/data/p42/f0/train.jsonl",
+  {"name": "logreg_checks", "train": "archive/classifier_eval/agent-v8-logreg/data/p42/f0/train.jsonl"},
+  {"name": "logreg_checks", "label": "logreg_ngram", "train": "archive/classifier_eval/agent-v8-logreg/data/p42/f0/train.jsonl",
    "injection_detector": "char_ngram"}
 ]
 ```
@@ -81,9 +81,9 @@ versions), and prints the specs to run with:
 
 ```bash
 recovery/.venv/bin/python recovery/recovery_classifiers.py pretrain \
-  --specs '["rules", {"name": "logreg_checks", "train": "sim/testing/results/agent-v8-logreg/data/p42/f0/train.jsonl"}]' \
-  --out recovery/models/agent-v8-p42-f0
-# -> ["rules", {"name": "logreg_checks", "pretrained": "recovery/models/agent-v8-p42-f0/logreg_checks.pkl"}]
+  --specs '["rules", {"name": "logreg_checks", "train": "archive/classifier_eval/agent-v8-logreg/data/p42/f0/train.jsonl"}]' \
+  --out experiments/models/agent-v8-p42-f0
+# -> ["rules", {"name": "logreg_checks", "pretrained": "experiments/models/agent-v8-p42-f0/logreg_checks.pkl"}]
 ```
 
 A `"pretrained"` spec reads no training rows and fits nothing, and its predictions are identical to the

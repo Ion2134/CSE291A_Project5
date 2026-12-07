@@ -175,7 +175,7 @@ class Sweep:
 
     @property
     def out(self) -> Path:
-        return self.repo / "sim" / "testing" / "results" / self.name
+        return self.repo / "experiments" / "classifier_eval" / self.name
 
     def resolve(self, path: str) -> Path:
         """Config paths are relative to the repository root."""

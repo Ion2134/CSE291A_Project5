@@ -25,6 +25,7 @@ from discovery_sim.sim.task_defs import task_set_names
 from discovery_sim.sim.task_sample import TASK_SAMPLE_MODES
 
 AGENT_ENV = Path(__file__).resolve().parents[3]   # agent_env/ (batch.py -> sim -> discovery_sim -> src)
+EXPERIMENTS = AGENT_ENV.parents[1] / "experiments"  # repo-root experiments/: every generated run lives there
 KNOBS = ("model", "temperature", "task_set")
 
 
@@ -70,8 +71,9 @@ class BatchConfig:
     # MCP hardening for every run: a preset in recovery/mcp_hardening/src/mcp_hardening/configs/ (e.g. "all_on")
     # or a JSON file path (relative to agent_env/). None = $MCP_HARDENING_CONFIG, else built-in defaults.
     hardening: str | None = None
-    runs_dir: str = "data/runs"
-    batches_dir: str = "data/batches"
+    # Both relative to agent_env/: the repo-root experiments/ folder (see experiments/README.md).
+    runs_dir: str = "../../experiments/training_runs"
+    batches_dir: str = "../../experiments/batches"
     extra: dict = field(default_factory=dict, compare=False)
 
     @classmethod
@@ -219,7 +221,7 @@ def _run_config(config: BatchConfig, run: PlannedRun, hardening: HardeningConfig
 
 
 def _write_batch_file(config: BatchConfig, planned: list[PlannedRun], hardening: HardeningConfig) -> None:
-    """``data/batches/<name>.json``; its ``runs`` list works as a ``--config`` for the MLP/Laya prepare steps."""
+    """``experiments/batches/<name>.json``; its ``runs`` list works as a ``--config`` for the MLP/Laya prepare steps."""
     path = AGENT_ENV / config.batches_dir / f"{config.name}.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps({

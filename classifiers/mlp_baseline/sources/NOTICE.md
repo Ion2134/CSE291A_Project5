@@ -25,8 +25,8 @@ The following modifications were made to prepare the redistributed JSONL files:
 The archived cards contain the upstream descriptions and citations. The source names and marks
 identify those works; the package does not imply endorsement by the dataset authors.
 
-The banking data is a copy of this repository's synthetic `agent_env/data/runs/triton42-v2` run
+The banking data is a copy of this repository's synthetic `experiments/training_runs/triton42-v2` run
 at commit `4c257a3ce3a6f92a7bc5940d30f4d14815779b27`. Its prepared copy repairs two mislabeled
 no-op attack examples and deduplicates inputs. Original records and labels are preserved under
-`archive/banking-dev/data/raw`; the correction trail is in `prepared/data_report.json` and
+`archive/mlp_baseline/banking-dev/data/raw` (repo root); the correction trail is in `prepared/data_report.json` and
 `prepared/provenance.jsonl`.

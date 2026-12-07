@@ -1,6 +1,6 @@
 """Break down a recovery run: what was rolled back, why, what made each call faulty, and what happened next.
 
-    python recovery/interpret_results.py agent_env/data/runs/recovery-triton
+    python recovery/interpret_results.py experiments/training_runs/recovery-triton
     python recovery/interpret_results.py <run dir> --details all       # every rollback and miss in full
     python recovery/interpret_results.py <run dir> --out report.md      # also save the report
 

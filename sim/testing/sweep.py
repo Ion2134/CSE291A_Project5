@@ -9,7 +9,7 @@ files and scores all predictions with the same ``mlp_baseline.metrics.evaluate``
     python testing/sweep.py run       --config testing/configs/agent-v4.json --model mlp
     python testing/sweep.py summarize --config testing/configs/agent-v4.json
 
-Results go to ``sim/testing/results/<config name>/``. See ``sim/testing/README.md``.
+Results go to ``experiments/classifier_eval/<config name>/``. See ``sim/testing/README.md``.
 """
 from __future__ import annotations
 

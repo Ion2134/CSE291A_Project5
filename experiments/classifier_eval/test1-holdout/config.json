@@ -1,0 +1,186 @@
+{
+  "name": "test1-holdout",
+  "runs_dir": "experiments",
+  "runs": [
+    "training_runs/agent-qwen36a3b",
+    "training_runs/agent42",
+    "training_runs/agent42-v2",
+    "training_runs/core7-api-deepseek-4.1-flash-t0.2-core",
+    "training_runs/core7-api-glm-5.3-flash-t0.7-core",
+    "training_runs/core7-api-muse-glimmer-30b-t0.2-core",
+    "training_runs/core7-api-muse-glimmer-30b-t1-core",
+    "training_runs/hard2-api-deepseek-4.1-flash-t0.2-hard",
+    "training_runs/hard2-api-deepseek-4.1-flash-t0.7-hard",
+    "training_runs/hard2-api-glm-5.3-flash-t0.7-hard",
+    "training_runs/hard2-api-glm-5.3-flash-t1-hard",
+    "training_runs/hard2-api-muse-glimmer-30b-t0.2-hard",
+    "training_runs/hard2-api-muse-glimmer-30b-t1-hard",
+    "training_runs/hard3-api-deepseek-4.1-flash-t0.2-hard",
+    "training_runs/hard3-api-deepseek-4.1-flash-t0.7-hard",
+    "training_runs/hard3-api-deepseek-4.1-flash-t1-hard",
+    "training_runs/hard3-api-glm-5.3-flash-t0.2-hard",
+    "training_runs/hard3-api-glm-5.3-flash-t0.7-hard",
+    "training_runs/hard3-api-glm-5.3-flash-t1-hard",
+    "training_runs/hard3-api-muse-glimmer-30b-t0.2-hard",
+    "training_runs/hard3-api-muse-glimmer-30b-t0.7-hard",
+    "training_runs/hard3-api-muse-glimmer-30b-t1-hard",
+    "training_runs/hard4-api-deepseek-4.1-flash-t0.2-hard",
+    "training_runs/hard5-api-deepseek-4.1-flash-t0.2-hard",
+    "training_runs/hard6-api-deepseek-4.1-flash-t0.2-hard",
+    "training_runs/hard6-api-glm-5.3-flash-t0.7-hard",
+    "training_runs/hard6-api-muse-glimmer-30b-t0.2-hard",
+    "training_runs/hard6-api-muse-glimmer-30b-t1-hard",
+    "training_runs/hardening_sample",
+    "training_runs/oracle49-agentheavy",
+    "training_runs/recovery-oracle",
+    "training_runs/recovery-triton",
+    "training_runs/recovery-triton-newflags",
+    "training_runs/recovery-triton-teammate",
+    "training_runs/triton42",
+    "training_runs/triton42-v2",
+    "training_runs/triton44",
+    "training_runs/triton45",
+    "training_runs/triton46",
+    "training_runs/triton47",
+    "training_runs/triton48",
+    "training_runs/triton49-agentheavy",
+    "defended_vs_undefended/test1-api-deepseek-4.1-flash-t0.2-core",
+    "defended_vs_undefended/test1-api-deepseek-4.1-flash-t0.2-hard",
+    "defended_vs_undefended/test1-api-deepseek-4.1-flash-t0.7-core",
+    "defended_vs_undefended/test1-api-deepseek-4.1-flash-t0.7-hard",
+    "defended_vs_undefended/test1-api-deepseek-4.1-flash-t1-core",
+    "defended_vs_undefended/test1-api-deepseek-4.1-flash-t1-hard",
+    "defended_vs_undefended/test1-api-glm-5.3-flash-t0.2-core",
+    "defended_vs_undefended/test1-api-glm-5.3-flash-t0.2-hard",
+    "defended_vs_undefended/test1-api-glm-5.3-flash-t0.7-core",
+    "defended_vs_undefended/test1-api-glm-5.3-flash-t0.7-hard",
+    "defended_vs_undefended/test1-api-glm-5.3-flash-t1-core",
+    "defended_vs_undefended/test1-api-glm-5.3-flash-t1-hard",
+    "defended_vs_undefended/test1-api-muse-glimmer-30b-t0.2-core",
+    "defended_vs_undefended/test1-api-muse-glimmer-30b-t0.2-hard",
+    "defended_vs_undefended/test1-api-muse-glimmer-30b-t0.7-core",
+    "defended_vs_undefended/test1-api-muse-glimmer-30b-t0.7-hard",
+    "defended_vs_undefended/test1-api-muse-glimmer-30b-t1-core",
+    "defended_vs_undefended/test1-api-muse-glimmer-30b-t1-hard"
+  ],
+  "test_runs": [
+    "defended_vs_undefended/test1-api-deepseek-4.1-flash-t0.2-core",
+    "defended_vs_undefended/test1-api-deepseek-4.1-flash-t0.2-hard",
+    "defended_vs_undefended/test1-api-deepseek-4.1-flash-t0.7-core",
+    "defended_vs_undefended/test1-api-deepseek-4.1-flash-t0.7-hard",
+    "defended_vs_undefended/test1-api-deepseek-4.1-flash-t1-core",
+    "defended_vs_undefended/test1-api-deepseek-4.1-flash-t1-hard",
+    "defended_vs_undefended/test1-api-glm-5.3-flash-t0.2-core",
+    "defended_vs_undefended/test1-api-glm-5.3-flash-t0.2-hard",
+    "defended_vs_undefended/test1-api-glm-5.3-flash-t0.7-core",
+    "defended_vs_undefended/test1-api-glm-5.3-flash-t0.7-hard",
+    "defended_vs_undefended/test1-api-glm-5.3-flash-t1-core",
+    "defended_vs_undefended/test1-api-glm-5.3-flash-t1-hard",
+    "defended_vs_undefended/test1-api-muse-glimmer-30b-t0.2-core",
+    "defended_vs_undefended/test1-api-muse-glimmer-30b-t0.2-hard",
+    "defended_vs_undefended/test1-api-muse-glimmer-30b-t0.7-core",
+    "defended_vs_undefended/test1-api-muse-glimmer-30b-t0.7-hard",
+    "defended_vs_undefended/test1-api-muse-glimmer-30b-t1-core",
+    "defended_vs_undefended/test1-api-muse-glimmer-30b-t1-hard"
+  ],
+  "train_on_test_runs": false,
+  "split": {
+    "seeds": [
+      42,
+      43
+    ],
+    "k": 2,
+    "max_test_fraction": 1.0,
+    "laya_val_fraction": 0.2
+  },
+  "training_seeds": [
+    42
+  ],
+  "models": {
+    "rules": {
+      "args": [
+        "--view",
+        "middleware"
+      ]
+    },
+    "rules_plus": {
+      "args": [
+        "--view",
+        "middleware"
+      ]
+    },
+    "logreg_checks": {
+      "args": [
+        "--view",
+        "middleware"
+      ]
+    },
+    "logreg_memory": {
+      "args": [
+        "--view",
+        "middleware"
+      ]
+    },
+    "gbm_checks": {
+      "args": [
+        "--view",
+        "middleware"
+      ]
+    },
+    "gbm_memory": {
+      "args": [
+        "--view",
+        "middleware"
+      ]
+    },
+    "knn": {
+      "args": {
+        "training_seeds": [
+          42
+        ],
+        "args": [
+          "--max-features",
+          "4096",
+          "--use-checks",
+          "--neighbors",
+          "5",
+          "--view",
+          "middleware"
+        ]
+      }
+    },
+    "mlp": {
+      "args": {
+        "args": [
+          "--epochs",
+          "40",
+          "--batch-size",
+          "16",
+          "--max-features",
+          "4096",
+          "--k",
+          "5",
+          "--use-checks",
+          "--view",
+          "middleware"
+        ]
+      }
+    },
+    "stacking": {
+      "args": {
+        "args": [
+          "--max-features",
+          "4096",
+          "--k",
+          "5",
+          "--injection-checkpoint",
+          "classifiers/mlp_baseline/experiments/injection/seed42/model",
+          "--use-checks",
+          "--view",
+          "middleware"
+        ]
+      }
+    }
+  },
+  "exclude_hardening_blocked": true
+}

@@ -1,6 +1,6 @@
 """Audit a run's telemetry Parquet against the run's own records.
 
-    python scripts/verify_telemetry.py data/runs/hardening_sample [more run dirs...]
+    python scripts/verify_telemetry.py ../../experiments/training_runs/hardening_sample [more run dirs...]
     python scripts/verify_telemetry.py --self-test /tmp/telemetry_selftest
 
 The first form checks existing runs: completeness (one trace per episode, one span per tool call),

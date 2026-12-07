@@ -48,7 +48,7 @@ $P sim/testing/sweep.py summarize --config sim/testing/configs/agent-v8-logreg.j
 
 Each `configs/*.json` names the agent runs to pool and how to run each model. Paths are relative
 to the repository root. To test a different pool, copy one and change `name` and `runs`; results go
-to `results/<name>/`.
+to `experiments/classifier_eval/<name>/` (repo root; older sweeps are in `archive/classifier_eval/`).
 
 | Key | Meaning |
 | --- | --- |
@@ -87,7 +87,7 @@ Each model runs `split seeds × k × training seeds` times.
 ## Outputs
 
 ```text
-results/<name>/
+experiments/classifier_eval/<name>/
   config.json, splits.json                      config copy, pool and fold assignments
   data/p<split>/f<fold>/{train,val,test}.jsonl  the files every model receives
   runs/<model>/p<split>_f<fold>_t<seed>/        predictions.jsonl, metrics.json, run_config.json,

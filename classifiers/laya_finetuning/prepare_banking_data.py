@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Build Laya's banking train/val/test from first-party agent runs.
 
-    python laya_finetuning/prepare_banking_data.py --runs agent_env/data/runs \\
-      --config testing/configs/agent-v4.json --out laya_finetuning/data/agent-combined-v4
+    python classifiers/laya_finetuning/prepare_banking_data.py --runs experiments/training_runs \\
+      --config archive/classifier_eval/configs/agent-v4.json --out classifiers/laya_finetuning/data/agent-combined-v4
 
 Uses the MLP's pipeline (``mlp_baseline``): merge, repair and deduplicate the runs, split once into
 train/test, then carve validation out of the train pool for Laya's early stopping. The run list

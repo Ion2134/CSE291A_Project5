@@ -36,7 +36,7 @@ enough.
 ## Results
 
 On the core tasks (middleware view) kNN found most errors but raised false alarms on 7–10% of correct
-calls, so it's a poor blocker. Current numbers: `sim/testing/results/<config>/summary/SUMMARY.md`.
+calls, so it's a poor blocker. Current numbers: `experiments/classifier_eval/<config>/summary/SUMMARY.md`.
 
 ## Layout
 

@@ -2,6 +2,9 @@
 .vscode/
 *.code-workspace
 
+# OS clutter
+.DS_Store
+
 # Python bytecode
 __pycache__/
 *.py[cod]
@@ -13,3 +16,7 @@ __pycache__/
 .venv/
 .venv-backup/
 *.env
+
+# Laya checkpoints from the unified tester are deleted after scoring unless keep_checkpoints is set; never commit them.
+experiments/classifier_eval/*/runs/laya/*/native/model/
+experiments/classifier_eval/*/runs/laya/*/native/last_model/

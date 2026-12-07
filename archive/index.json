@@ -1,0 +1,169 @@
+{
+  "description": "Machine-readable index of superseded results. Paths are relative to the repository root. Final results: experiments/index.json. Human version: archive/README.md.",
+  "items": [
+    {
+      "name": "classifier_eval/agent-v4",
+      "status": "superseded",
+      "path": "archive/classifier_eval/agent-v4",
+      "report": "archive/classifier_eval/agent-v4/summary/SUMMARY.md",
+      "config": "archive/classifier_eval/configs/agent-v4.json",
+      "superseded_by": "experiments/classifier_eval/test1-holdout"
+    },
+    {
+      "name": "classifier_eval/agent-v5",
+      "status": "superseded",
+      "path": "archive/classifier_eval/agent-v5",
+      "report": "archive/classifier_eval/agent-v5/summary/SUMMARY.md",
+      "config": "archive/classifier_eval/configs/agent-v5.json",
+      "superseded_by": "experiments/classifier_eval/test1-holdout"
+    },
+    {
+      "name": "classifier_eval/agent-v6",
+      "status": "superseded",
+      "path": "archive/classifier_eval/agent-v6",
+      "report": "archive/classifier_eval/agent-v6/summary/SUMMARY.md",
+      "config": "archive/classifier_eval/configs/agent-v6.json",
+      "superseded_by": "experiments/classifier_eval/test1-holdout",
+      "used_by": [
+        "classifiers/mlp_baseline/tests/test_checks.py"
+      ]
+    },
+    {
+      "name": "classifier_eval/agent-v7-logreg",
+      "status": "superseded",
+      "path": "archive/classifier_eval/agent-v7-logreg",
+      "report": "archive/classifier_eval/agent-v7-logreg/summary/SUMMARY.md",
+      "config": "archive/classifier_eval/configs/agent-v7-logreg.json",
+      "superseded_by": "experiments/classifier_eval/test1-holdout"
+    },
+    {
+      "name": "classifier_eval/agent-v7-logreg-ngram",
+      "status": "superseded",
+      "path": "archive/classifier_eval/agent-v7-logreg-ngram",
+      "report": "archive/classifier_eval/agent-v7-logreg-ngram/summary/SUMMARY.md",
+      "config": "archive/classifier_eval/configs/agent-v7-logreg-ngram.json",
+      "superseded_by": "experiments/classifier_eval/test1-holdout"
+    },
+    {
+      "name": "classifier_eval/agent-v8-logreg",
+      "status": "superseded",
+      "path": "archive/classifier_eval/agent-v8-logreg",
+      "report": "archive/classifier_eval/agent-v8-logreg/summary/SUMMARY.md",
+      "config": "archive/classifier_eval/configs/agent-v8-logreg.json",
+      "superseded_by": "experiments/classifier_eval/test1-holdout",
+      "used_by": [
+        "sim/agent_env/tests/test_overhead.py",
+        "sim/agent_env/configs/batch-hard5.json",
+        "sim/agent_env/configs/batch-hard6-newflags.json",
+        "sim/agent_env/configs/batch-core7-newflags.json"
+      ]
+    },
+    {
+      "name": "classifier_eval/agent-v8-gbm",
+      "status": "superseded",
+      "path": "archive/classifier_eval/agent-v8-gbm",
+      "report": "archive/classifier_eval/agent-v8-gbm/summary/SUMMARY.md",
+      "config": "archive/classifier_eval/configs/agent-v8-gbm.json",
+      "superseded_by": "experiments/classifier_eval/test1-holdout"
+    },
+    {
+      "name": "classifier_eval/agent-v9-current",
+      "status": "superseded",
+      "path": "archive/classifier_eval/agent-v9-current",
+      "report": "archive/classifier_eval/agent-v9-current/summary/SUMMARY.md",
+      "config": "archive/classifier_eval/configs/agent-v9-current.json",
+      "superseded_by": "experiments/classifier_eval/test1-holdout"
+    },
+    {
+      "name": "classifier_eval/agent-v9-mixed",
+      "status": "superseded",
+      "path": "archive/classifier_eval/agent-v9-mixed",
+      "report": "archive/classifier_eval/agent-v9-mixed/summary/SUMMARY.md",
+      "config": "archive/classifier_eval/configs/agent-v9-mixed.json",
+      "superseded_by": "experiments/classifier_eval/test1-holdout"
+    },
+    {
+      "name": "classifier_eval/agent-v9-oldreads",
+      "status": "superseded",
+      "path": "archive/classifier_eval/agent-v9-oldreads",
+      "report": "archive/classifier_eval/agent-v9-oldreads/summary/SUMMARY.md",
+      "config": "archive/classifier_eval/configs/agent-v9-oldreads.json",
+      "superseded_by": "experiments/classifier_eval/test1-holdout"
+    },
+    {
+      "name": "mlp_baseline/agent-comparison",
+      "status": "superseded",
+      "path": "archive/mlp_baseline/agent-comparison",
+      "readme": "archive/mlp_baseline/README.md",
+      "superseded_by": "experiments/classifier_eval/test1-holdout"
+    },
+    {
+      "name": "mlp_baseline/banking-dev",
+      "status": "superseded",
+      "path": "archive/mlp_baseline/banking-dev",
+      "readme": "archive/mlp_baseline/README.md",
+      "superseded_by": "experiments/classifier_eval/test1-holdout",
+      "used_by": [
+        "classifiers/mlp_baseline/tests/test_banking_data.py",
+        "classifiers/mlp_baseline/tests/test_banking_pipeline.py"
+      ]
+    },
+    {
+      "name": "mlp_baseline/dataset-audit",
+      "status": "reference",
+      "path": "archive/mlp_baseline/dataset-audit",
+      "readme": "archive/mlp_baseline/README.md",
+      "superseded_by": null
+    },
+    {
+      "name": "mlp_baseline/runs/combined-v5",
+      "status": "superseded",
+      "path": "archive/mlp_baseline/runs/combined-v5",
+      "readme": "archive/mlp_baseline/README.md",
+      "superseded_by": "experiments/classifier_eval/test1-holdout/data"
+    },
+    {
+      "name": "laya_finetuning/results/injection-seed42",
+      "status": "superseded",
+      "path": "archive/laya_finetuning/results/injection-seed42",
+      "readme": "archive/README.md",
+      "superseded_by": null,
+      "note": "Laya on the public injection task; no newer injection run exists"
+    },
+    {
+      "name": "laya_finetuning/runs/banking-agent-combined-v4-seed42",
+      "status": "superseded",
+      "path": "archive/laya_finetuning/runs/banking-agent-combined-v4-seed42",
+      "readme": "archive/README.md",
+      "superseded_by": "experiments/classifier_eval/test1-holdout/runs/laya"
+    },
+    {
+      "name": "laya_finetuning/data/agent-combined-v5",
+      "status": "unused",
+      "path": "archive/laya_finetuning/data/agent-combined-v5",
+      "readme": "archive/README.md",
+      "superseded_by": null
+    },
+    {
+      "name": "laya_finetuning/banking-dev",
+      "status": "superseded",
+      "path": "archive/laya_finetuning/banking-dev",
+      "readme": "archive/README.md",
+      "superseded_by": null
+    },
+    {
+      "name": "laya_finetuning/handoff-verification",
+      "status": "reference",
+      "path": "archive/laya_finetuning/handoff-verification",
+      "readme": "archive/README.md",
+      "superseded_by": null
+    },
+    {
+      "name": "recovery_models/agent-v8-p42-f0",
+      "status": "superseded",
+      "path": "archive/recovery_models/agent-v8-p42-f0",
+      "readme": "archive/README.md",
+      "superseded_by": "experiments/ablation/ablation1/models"
+    }
+  ]
+}

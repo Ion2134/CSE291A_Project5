@@ -1,0 +1,73 @@
+{
+  "description": "Machine-readable index of the final experiments. All paths are relative to the repository root. Headline numbers are copied from each report. Human version: experiments/README.md.",
+  "pipeline": ["training_runs", "classifier_eval", "ablation", "defended_vs_undefended"],
+  "experiments": [
+    {
+      "name": "training_runs",
+      "status": "final",
+      "question": "What labeled data do the monitors learn from?",
+      "path": "experiments/training_runs",
+      "readme": "experiments/training_runs/README.md",
+      "report": null,
+      "config": "sim/agent_env/configs",
+      "reproduce": {"cwd": "sim/agent_env", "venv": "sim/agent_env/.venv", "command": ".venv/bin/discovery-sim batch --config configs/<batch>.json"},
+      "produced_by": ["sim/agent_env/src/discovery_sim/sim/orchestrator.py", "sim/agent_env/src/discovery_sim/sim/batch.py", "classifiers/mlp_baseline/src/mlp_baseline/agent_runs.py"],
+      "depends_on": [],
+      "headline": {"runs": 42, "merged_unique_rows_for_ablation_voter": 3539}
+    },
+    {
+      "name": "classifier_eval",
+      "status": "final",
+      "question": "Which monitor best labels each tool call as correct, agent error or adversary, on held-out runs?",
+      "path": "experiments/classifier_eval/test1-holdout",
+      "readme": "experiments/classifier_eval/README.md",
+      "report": "experiments/classifier_eval/test1-holdout/summary/SUMMARY.md",
+      "config": "sim/testing/configs/test1-holdout.json",
+      "reproduce": {"cwd": ".", "venv": "classifiers/mlp_baseline/.venv", "command": "classifiers/mlp_baseline/.venv/bin/python sim/testing/sweep.py summarize --config sim/testing/configs/test1-holdout.json"},
+      "produced_by": ["sim/testing/sweep.py", "sim/testing/sweep_helpers/splits.py", "sim/testing/sweep_helpers/summary.py", "classifiers/mlp_baseline/src/mlp_baseline/metrics.py"],
+      "depends_on": ["experiments/training_runs", "experiments/defended_vs_undefended", "classifiers/mlp_baseline/experiments/injection/seed42/model"],
+      "headline": {
+        "pool_rows": 5164,
+        "metric": "median cause_macro_f1 over repeats",
+        "cause_macro_f1": {"majority": 0.300, "rules": 0.598, "rules_plus": 0.664, "knn": 0.701, "mlp": 0.756, "stacking": 0.736,
+                           "logreg_checks": 0.792, "logreg_memory": 0.857, "gbm_checks": 0.753, "gbm_memory": 0.815, "laya": 0.502},
+        "error_auroc": {"logreg_memory": 0.955, "gbm_memory": 0.961, "mlp": 0.903},
+        "note": "_memory models are an upper bound (see classifiers/logreg_baseline/README.md); laya has 1 repeat"
+      }
+    },
+    {
+      "name": "ablation",
+      "status": "final",
+      "question": "How much does each defense (MCP hardening config; rollback limit) contribute on its own?",
+      "path": "experiments/ablation/ablation1",
+      "readme": "experiments/ablation/README.md",
+      "report": "experiments/ablation/ablation1/report.md",
+      "config": "sim/agent_env/scripts/run_ablation.py",
+      "reproduce": {"cwd": "sim/agent_env", "venv": "sim/agent_env/.venv", "command": ".venv/bin/python scripts/analyze_ablation.py"},
+      "produced_by": ["sim/agent_env/scripts/run_ablation.py", "sim/agent_env/scripts/analyze_ablation.py", "recovery/recovery.py", "recovery/mcp_hardening"],
+      "depends_on": ["experiments/training_runs"],
+      "headline": {
+        "hardening": {"none": {"correct": 0.63, "silent_wrong": 0.35, "errors_caught": "0/33"},
+                      "all": {"correct": 0.62, "silent_wrong": 0.08, "errors_caught": "25/30", "correct_calls_caught": 0, "added_ms_per_call": 0.156}},
+        "recovery": {"none": {"correct": 0.62, "silent_wrong": 0.37, "errors_caught": "0/33"},
+                     "rollback_1": {"correct": 0.81, "silent_wrong": 0.19, "errors_caught": "23/33", "correct_calls_caught": 9, "added_ms_per_call": 1.802},
+                     "rollback_2": {"correct": 0.80, "silent_wrong": 0.20, "errors_caught": "23/31", "correct_calls_caught": 12, "added_ms_per_call": 1.651},
+                     "rollback_4": {"correct": 0.76, "silent_wrong": 0.24, "errors_caught": "25/34", "correct_calls_caught": 14, "added_ms_per_call": 1.698}}
+      }
+    },
+    {
+      "name": "defended_vs_undefended",
+      "status": "final",
+      "question": "With all defenses on, how many attacked episodes end correct across 3 models x 3 temperatures x 2 task sets?",
+      "path": "experiments/defended_vs_undefended",
+      "readme": "experiments/defended_vs_undefended/README.md",
+      "report": "experiments/defended_vs_undefended/test1-defended-report.md",
+      "config": "sim/agent_env/configs/batch-test-defended.json",
+      "reproduce": {"cwd": "sim/agent_env", "venv": "sim/agent_env/.venv", "command": ".venv/bin/python scripts/compare_batches.py"},
+      "produced_by": ["sim/agent_env/src/discovery_sim/sim/batch.py", "sim/agent_env/scripts/compare_batches.py", "sim/agent_env/scripts/analyze_ablation.py"],
+      "depends_on": ["experiments/ablation/ablation1/models/logreg_checks.pkl", "sim/agent_env/configs/batch-test.json", "sim/agent_env/configs/hardening-ablation-all.json"],
+      "headline": {"cells": 18, "correct_before": 0.53, "correct_after": 0.89, "silent_wrong_before": 0.47, "silent_wrong_after": 0.05,
+                   "failed_loudly_after": 0.06, "errors_caught": "336/339", "correct_calls_caught": 0, "added_ms_per_call": 1.880}
+    }
+  ]
+}

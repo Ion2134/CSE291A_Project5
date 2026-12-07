@@ -21,7 +21,7 @@
   "base_seed": 900,
   "backend": "triton",
   "concurrency": 2,
-  "runs_dir": "data/tests/non_ablation",
+  "runs_dir": "../../experiments/defended_vs_undefended",
   "hardening": "configs/hardening-ablation-all.json",
   "state_db": true,
   "recovery": true,
@@ -31,7 +31,7 @@
   "recovery_classifiers": [
     {
       "name": "logreg_checks",
-      "pretrained": "sim/agent_env/data/tests/ablation/ablation1/models/logreg_checks.pkl"
+      "pretrained": "experiments/ablation/ablation1/models/logreg_checks.pkl"
     }
   ]
 }

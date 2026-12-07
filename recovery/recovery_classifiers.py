@@ -320,7 +320,7 @@ def main(argv: list[str] | None = None) -> None:
     sub = parser.add_subparsers(dest="command", required=True)
     cmd = sub.add_parser("pretrain", help="Fit the specs that need training and save them; prints the specs to run with")
     cmd.add_argument("--specs", required=True, help="the --recovery-classifiers JSON list, or a path to a .json file")
-    cmd.add_argument("--out", default="recovery/models", help="folder for the saved models (default: recovery/models)")
+    cmd.add_argument("--out", default="experiments/models", help="folder for the saved models (default: experiments/models)")
     args = parser.parse_args(argv)
     text = Path(args.specs).read_text() if args.specs.endswith(".json") else args.specs
     print(json.dumps(pretrain(json.loads(text), args.out)))

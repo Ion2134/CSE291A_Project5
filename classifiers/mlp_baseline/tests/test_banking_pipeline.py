@@ -7,7 +7,7 @@ from mlp_baseline.mlp import TrainSettings
 def test_banking_pipeline_is_standalone_and_reloads(tmp_path):
     from pathlib import Path
     import numpy as np
-    source = Path(__file__).resolve().parents[1] / "archive/banking-dev/data/raw"
+    source = Path(__file__).resolve().parents[3] / "archive/mlp_baseline/banking-dev/data/raw"
     result = run_banking(source, tmp_path / "bank", TrainSettings(epochs=3, threads=1))
     assert result["status"] == "complete"
     assert result["development_only"] is True

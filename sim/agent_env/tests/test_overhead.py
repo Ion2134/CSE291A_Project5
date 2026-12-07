@@ -104,7 +104,7 @@ def test_without_the_flag_there_is_no_overhead_block(tmp_path):
 
 def test_pretrained_classifiers_add_no_training_to_the_run(tmp_path):
     recovery_classifiers = pytest.importorskip("recovery_classifiers")
-    train = recovery_classifiers.ROOT / "sim/testing/results/agent-v8-logreg/data/p42/f0/train.jsonl"
+    train = recovery_classifiers.ROOT / "archive/classifier_eval/agent-v8-logreg/data/p42/f0/train.jsonl"
     if not train.exists():
         pytest.skip("needs the agent-v8 training split")
     specs = recovery_classifiers.pretrain([{"name": "logreg_checks", "train": str(train)}], tmp_path / "models")

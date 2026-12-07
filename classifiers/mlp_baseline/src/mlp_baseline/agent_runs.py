@@ -1,4 +1,4 @@
-"""Read first-party agent runs (``agent_env/data/runs/<name>/``) and merge them into unique monitor rows.
+"""Read first-party agent runs (``experiments/training_runs/<name>/``) and merge them into unique monitor rows.
 
 Each run's ``laya_train.jsonl`` rows are checked against its ``examples.jsonl``, repaired with the
 legacy no-op IO fix, and merged across runs: identical inputs (``input_id``) become one row that
@@ -136,7 +136,8 @@ def repair_noop_io_label(row: dict, example: dict) -> dict:
 
     Old simulator runs labeled every scheduled ``mcp_io_mismatch`` call as an adversary error,
     even when the attack could not change that tool's (correct, on-mandate) result. Such rows
-    become correct (``none``). See ``archive/simulator-label-fix.patch`` for the simulator fix.
+    become correct (``none``). The simulator itself was fixed later (``IO_MISMATCH_TOOLS`` in
+    ``sim/agent_env/src/discovery_sim/mcp/hacked.py``).
     """
     if example["meta"]["operator"] != "mcp_io_mismatch":
         return row

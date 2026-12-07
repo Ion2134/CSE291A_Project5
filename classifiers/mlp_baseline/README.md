@@ -21,7 +21,7 @@ It does not import or edit `agent_env`, and has no Laya dependency.
 | `data/injection/` | Injection dataset: 8,893 train / 1,064 val / 1,178 test messages, plus ToolFault diagnostics; also Laya's `injection` task data |
 | `experiments/injection/` | The trained injection detector: `summary.json` and `metrics.csv` across seeds, and per seed `seedN/{model,predictions,results.json,train.log,history.csv}` |
 | `sources/` | Dataset cards, licenses and attribution for the public data |
-| `archive/` | Earlier experiments and one-off notes, kept for the record ([`archive/README.md`](archive/README.md)) |
+| `../../archive/mlp_baseline/` | Earlier experiments and one-off notes, kept for the record ([README](../../archive/mlp_baseline/README.md)) |
 | `REPORT.md` | Method, results and limitations of the injection detector |
 | `RELEASE.json` | File hashes checked by `mlp-baseline verify` |
 
@@ -155,12 +155,12 @@ their own request group), so there is no test leakage. But:
 `logreg_memory` in `classifiers/logreg_baseline/` uses the same two checks. Headline the generic `rules` and `logreg_checks`; confirm the extra checks on a freshly generated pool
 before relying on them.
 
-Two commands build datasets from agent runs (`sim/agent_env/data/runs/<name>/`), taking the run
+Two commands build datasets from agent runs (`experiments/training_runs/<name>/`), taking the run
 list from a tester config:
 
 ```bash
-mlp-baseline prepare-agent-data --runs ../../sim/agent_env/data/runs \
-  --config ../../sim/testing/configs/agent-v4.json --out runs/combined --seed 42
+mlp-baseline prepare-agent-data --runs ../../experiments/training_runs \
+  --config ../../archive/classifier_eval/configs/agent-v4.json --out runs/combined --seed 42
 mlp-baseline export-laya-banking --data runs/combined --out runs/laya-banking
 ```
 

@@ -40,7 +40,7 @@ def test_expected_arguments_never_raise_on_missing_keys():
 
 
 def test_balance_check_before_transfer_is_labeled_correct():
-    """Regression for data/runs/triton42: this sequence used to crash with KeyError: 'account_id'."""
+    """Regression for experiments/training_runs/triton42: this sequence used to crash with KeyError: 'account_id'."""
     ep = _run(
         "agent_transfer_small",
         [

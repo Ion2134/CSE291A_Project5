@@ -18,13 +18,13 @@ shows recovery working on its own.
   --max-recoveries 2 \
   --recovery-classifiers '["oracle"]' \
   --hardening-config all_on \
-  --out data/runs/recovery-oracle
+  --out ../../experiments/training_runs/recovery-oracle
 ```
 
 ## Full run: Triton model, real classifiers, hardening
 
 Pretrain the classifiers once (see `README.md`) and pass the specs it prints, so the run loads them
-instead of training: `python ../../recovery/recovery_classifiers.py pretrain --specs '<the list below>' --out recovery/models/<name>` (`--out` and spec paths are relative to the repo root).
+instead of training: `python ../../recovery/recovery_classifiers.py pretrain --specs '<the list below>' --out experiments/models/<name>` (`--out` and spec paths are relative to the repo root).
 
 ```bash
 .venv/bin/discovery-sim run \
@@ -40,11 +40,11 @@ instead of training: `python ../../recovery/recovery_classifiers.py pretrain --s
   --max-recoveries 2 \
   --recovery-classifiers '[
       "rules",
-      {"name": "logreg_checks", "train": "sim/testing/results/agent-v8-logreg/data/p42/f0/train.jsonl"},
-      {"name": "logreg_memory", "train": "sim/testing/results/agent-v8-logreg/data/p42/f0/train.jsonl"}
+      {"name": "logreg_checks", "train": "archive/classifier_eval/agent-v8-logreg/data/p42/f0/train.jsonl"},
+      {"name": "logreg_memory", "train": "archive/classifier_eval/agent-v8-logreg/data/p42/f0/train.jsonl"}
     ]' \
   --hardening-config all_on \
-  --out data/runs/recovery-triton
+  --out ../../experiments/training_runs/recovery-triton
 ```
 
 | Flag | What it does |
@@ -75,7 +75,7 @@ Flash, t=0.7), attacks, seeds and 50 episodes per config on core and hard; `fina
 ```bash
 .venv/bin/python scripts/run_ablation.py hardening     # 7 configs x 2 task sets
 .venv/bin/python scripts/run_ablation.py recovery      # 4 configs x 2 task sets
-.venv/bin/python scripts/analyze_ablation.py           # tables -> data/tests/ablation/ablation1/report.md
+.venv/bin/python scripts/analyze_ablation.py           # tables -> experiments/ablation/ablation1/report.md
 .venv/bin/python scripts/run_ablation.py final \
   --hardening all \
   --recovery rollback_2
@@ -85,7 +85,7 @@ Flash, t=0.7), attacks, seeds and 50 episodes per config on core and hard; `fina
 Add `--dry-run` to list the runs, `--llm-backend oracle --episodes 5` for a free check, `--name` for a separate
 ablation (pass the same `--name` to the analysis). Finished runs are skipped, so rerun the same command to
 resume. Training and test data stay in separate folders: the classifier is trained once on every run in
-`data/runs` (the existing synthesized data), and the ablation's own runs, the test set, go to `data/tests/ablation/<name>/` (other test runs, like the `batch-test.json` batch, go to `data/tests/non_ablation/`).
+`experiments/training_runs` (the existing synthesized data), and the ablation's own runs, the test set, go to `experiments/ablation/<name>/` (other test runs, like the `batch-test.json` batch, go to `experiments/defended_vs_undefended/`). All paths here are from the repo root.
 
 ## Look at the results
 
@@ -95,9 +95,9 @@ the model called, why it was faulty, why it was (or wasn't) rolled back, and wha
 
 ```bash
 python3 ../../recovery/interpret_results.py \
-  data/runs/recovery-triton \
+  ../../experiments/training_runs/recovery-triton \
   --details some \
-  --out data/runs/recovery-triton/recovery_report.md
+  --out ../../experiments/training_runs/recovery-triton/recovery_report.md
 ```
 
 `--details` is `none` (summary only), `some` (first 5 rollbacks and misses, the default) or `all`.
@@ -107,8 +107,8 @@ The individual queries below show single pieces. Swap in your run folder.
 Rollbacks, and how many decisions each reason produced:
 
 ```bash
-python3 -c "import json; print(json.load(open('data/runs/recovery-oracle/baseline.json'))['recoveries'])"
-python3 -c "import json; print(json.load(open('data/runs/recovery-triton/baseline.json'))['recoveries'])"
+python3 -c "import json; print(json.load(open('../../experiments/training_runs/recovery-oracle/baseline.json'))['recoveries'])"
+python3 -c "import json; print(json.load(open('../../experiments/training_runs/recovery-triton/baseline.json'))['recoveries'])"
 ```
 
 Each rolled-back call, with its true cause, the reason and who flagged it:
@@ -116,7 +116,7 @@ Each rolled-back call, with its true cause, the reason and who flagged it:
 ```bash
 python3 -c "
 import json
-for line in open('data/runs/recovery-triton/examples.jsonl'):
+for line in open('../../experiments/training_runs/recovery-triton/examples.jsonl'):
     r = json.loads(line)
     rec = r['meta']['recovery']
     if rec.get('rolled_back'):
@@ -127,14 +127,14 @@ for line in open('data/runs/recovery-triton/examples.jsonl'):
 Calls in the current state (rolled-back calls aren't here; compare with `examples.jsonl` minus the rollbacks):
 
 ```bash
-sqlite3 data/runs/recovery-triton/state.db \
+sqlite3 ../../experiments/training_runs/recovery-triton/state.db \
   "select count(*) from tool_calls"
 ```
 
 Where the agent was told a call was blocked and carried on:
 
 ```bash
-sqlite3 data/runs/recovery-triton/state.db \
+sqlite3 ../../experiments/training_runs/recovery-triton/state.db \
   "select episode_id, position, substr(content, 1, 90)
    from messages
    where content like '%blocked by the monitor%'

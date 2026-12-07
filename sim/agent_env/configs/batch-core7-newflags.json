@@ -29,11 +29,11 @@
     "rules",
     {
       "name": "logreg_checks",
-      "train": "sim/testing/results/agent-v8-logreg/data/p42/f0/train.jsonl"
+      "train": "archive/classifier_eval/agent-v8-logreg/data/p42/f0/train.jsonl"
     },
     {
       "name": "logreg_memory",
-      "train": "sim/testing/results/agent-v8-logreg/data/p42/f0/train.jsonl"
+      "train": "archive/classifier_eval/agent-v8-logreg/data/p42/f0/train.jsonl"
     }
   ]
 }

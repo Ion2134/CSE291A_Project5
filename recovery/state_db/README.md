@@ -57,6 +57,6 @@ Every write method returns the new step's `seq`.
 ## Looking at a DB
 
 ```bash
-sqlite3 sim/agent_env/data/runs/<run>/state.db "select kind, count(*) from steps group by kind"
-sqlite3 sim/agent_env/data/runs/<run>/state.db "select episode_id, call_index, tool, cause from tool_calls limit 20"
+sqlite3 experiments/training_runs/<run>/state.db "select kind, count(*) from steps group by kind"
+sqlite3 experiments/training_runs/<run>/state.db "select episode_id, call_index, tool, cause from tool_calls limit 20"
 ```

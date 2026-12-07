@@ -10,10 +10,11 @@ Every run uses the same agent, temperature, attack mix, task sets and seed, so a
 tasks and attacks. `final` uses its own seed: the best configs were picked by looking at the sub-ablation
 results, so they are compared on episodes that played no part in that choice.
 
-Runs go to data/tests/ablation/<name>/<stage>/<config>-<task set>/, kept apart from the training runs in data/runs.
+Runs go to experiments/ablation/<name>/<stage>/<config>-<task set>/ (repo root), kept apart from the training
+runs in experiments/training_runs.
 A finished run is skipped, so rerunning a command resumes it; --dry-run lists the runs without running them.
 
-Recovery runs use logreg_checks, trained once on every run in data/runs when the ablation starts (the run
+Recovery runs use logreg_checks, trained once on every run in experiments/training_runs when the ablation starts (the run
 list is saved next to it). The ablation's own episodes are all new, so they are the test set. Every run
 records the overhead block (time and space per enabled feature).
 """
@@ -28,6 +29,7 @@ from pathlib import Path
 from typing import Callable, Literal
 
 AGENT_ENV = Path(__file__).resolve().parents[1]
+EXPERIMENTS = AGENT_ENV.parents[1] / "experiments"   # repo-root experiments/
 ROOT = AGENT_ENV.parents[1]   # the repository root
 CLASSIFIER = "logreg_checks"
 
@@ -113,7 +115,7 @@ class Conditions:
     episodes: int = 50
     task_sets: tuple[str, ...] = ("core", "hard")
     task_sample: Literal["fixed", "parameterized"] = "parameterized"
-    seed: int = 2042         # both sub-ablations (no training run in data/runs used it)
+    seed: int = 2042         # both sub-ablations (no training run in experiments/training_runs used it)
     final_seed: int = 1042   # the final on/off runs
 
 
@@ -122,8 +124,8 @@ class Paths:
     """Where an ablation reads its training runs and writes its own runs."""
 
     name: str = "ablation1"
-    root: Path = AGENT_ENV / "data" / "tests" / "ablation"  # test runs: kept apart from the training runs below
-    runs_dir: Path = AGENT_ENV / "data" / "runs"   # every run here becomes training data
+    root: Path = EXPERIMENTS / "ablation"           # test runs: kept apart from the training runs below
+    runs_dir: Path = EXPERIMENTS / "training_runs"  # every run here becomes training data
     train: Path | None = None                       # a ready training file instead of merging runs_dir
 
     @property
@@ -310,10 +312,10 @@ def shared_options() -> argparse.ArgumentParser:
     agent, conditions, paths = Agent(), Conditions(), Paths()
     shared = argparse.ArgumentParser(add_help=False)
     # Which ablation, and where.
-    shared.add_argument("--name", default=paths.name, help="ablation name; its runs go to data/tests/ablation/<name>")
+    shared.add_argument("--name", default=paths.name, help="ablation name; its runs go to experiments/ablation/<name>")
     shared.add_argument("--root", default=str(paths.root), help=argparse.SUPPRESS)
     shared.add_argument("--runs-dir", default=str(paths.runs_dir), help=argparse.SUPPRESS)
-    shared.add_argument("--train", help="classifier training rows (default: every run in data/runs, merged once)")
+    shared.add_argument("--train", help="classifier training rows (default: every run in experiments/training_runs, merged once)")
     # The agent.
     shared.add_argument("--llm-backend", default=agent.backend, choices=["triton", "lmstudio", "oracle"])
     shared.add_argument("--llm-model", default=agent.model)

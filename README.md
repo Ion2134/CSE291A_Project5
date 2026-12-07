@@ -9,11 +9,36 @@ injects attacks into some calls. A **monitor** reads one tool call at a time and
 We generate labeled data with the simulator, train and compare monitors on the same
 cross-validation splits, and use them in the loop to roll bad calls back while the agent runs.
 
-## Layout
+## Repository map
 
-Three groups: the simulator and tester (`sim/`), the monitors (`classifiers/`), and everything for
-undoing bad calls while an agent runs (`recovery/`). Each subfolder is its own project with its own
-README; `CSE291A_Project5.code-workspace` opens them all in VS Code with the right interpreter per folder.
+```
+experiments/   RESULTS: every final experiment, with a README per experiment   ← start here
+archive/       superseded results from earlier iterations (kept for the record)
+sim/           the simulator (agent_env/) and the unified classifier tester (testing/)
+classifiers/   the monitors: rules, logreg, gbm, knn, mlp/stacking, Laya
+recovery/      rollback rules and classifier voting, plus state_db/ and mcp_hardening/
+AGENTS.md      a short guide for coding agents working in this repository
+```
+
+**Code lives in `sim/`, `classifiers/` and `recovery/`. Generated data lives in `experiments/` (final) and `archive/`
+(superseded).** New runs go to `experiments/` by default.
+
+## Where are the results?
+
+| Experiment | Question | Headline | Details |
+| --- | --- | --- | --- |
+| Classifier evaluation | Which monitor best labels each call on held-out runs? | `logreg_memory` cause macro-F1 0.857 (`logreg_checks` 0.792, mlp 0.756, Laya 0.502) | [`experiments/classifier_eval/`](experiments/classifier_eval/README.md) |
+| Ablation: hardening | Which MCP signing / mandate checks catch attacks? | all checks: silent wrong 35% → 8%, 25/30 errors caught, 0 false positives | [`experiments/ablation/`](experiments/ablation/README.md) |
+| Ablation: recovery | How many classifier-driven rollbacks per episode? | 1 rollback: correct 62% → 81% | [`experiments/ablation/`](experiments/ablation/README.md) |
+| Defended vs undefended | All defenses on, 3 models × 3 temperatures × 2 task sets | correct 53% → 89%, silent wrong 47% → 5%, 336/339 errors caught | [`experiments/defended_vs_undefended/`](experiments/defended_vs_undefended/README.md) |
+
+The overview, the pipeline and the format of a run folder are in [`experiments/README.md`](experiments/README.md).
+A machine-readable index is in [`experiments/index.json`](experiments/index.json).
+
+## Code layout
+
+Each subfolder is its own project with its own README. `CSE291A_Project5.code-workspace` (local, not committed) opens
+them all in VS Code with the right interpreter per folder.
 
 | Folder | What it does | Details |
 | --- | --- | --- |
@@ -21,21 +46,22 @@ README; `CSE291A_Project5.code-workspace` opens them all in VS Code with the rig
 | [`sim/testing/`](sim/testing/) | Unified tester: trains and scores every monitor over many splits and seeds | [README](sim/testing/README.md) |
 | [`classifiers/mlp_baseline/`](classifiers/mlp_baseline/) | CPU baselines: the injection detector, the `mlp` / `stacking` / `rules` monitors, shared checks and metrics | [README](classifiers/mlp_baseline/README.md) |
 | [`classifiers/logreg_baseline/`](classifiers/logreg_baseline/) | Logistic regression on the comparison features | [README](classifiers/logreg_baseline/README.md) |
+| [`classifiers/gbm_baseline/`](classifiers/gbm_baseline/) | Gradient-boosted trees on the same features | [README](classifiers/gbm_baseline/README.md) |
 | [`classifiers/knn_baseline/`](classifiers/knn_baseline/) | k-nearest-neighbours monitor | [README](classifiers/knn_baseline/README.md) |
 | [`classifiers/laya_finetuning/`](classifiers/laya_finetuning/) | Fine-tunes the Laya monitor (GPU) | [README](classifiers/laya_finetuning/README.md) |
 | [`recovery/`](recovery/) | Recovery classifiers, rollback rules, rollback, and a results interpreter | [README](recovery/README.md) |
 | [`recovery/state_db/`](recovery/state_db/) | SQLite record of every step's internal and external state | [README](recovery/state_db/README.md) |
 | [`recovery/mcp_hardening/`](recovery/mcp_hardening/) | Per-call request/response signing and turn-level telemetry | [README](recovery/mcp_hardening/README.md) |
 
-Data flows: `sim/agent_env/data/runs/<run>/` → merged by `mlp_baseline` → split by `sim/testing` →
-each model's own training command → one shared scorer.
+Data flows: simulator → `experiments/training_runs/<run>/` → merged by `mlp_baseline` → split by `sim/testing` →
+each model's own training command → one shared scorer → `experiments/classifier_eval/<config>/`.
 
 ## Setup
 
 Use an **arm64** Python 3.12 (torch has no Intel-Mac builds past 2.2). From the repository root:
 
 ```bash
-python3.12 -m venv classifiers/mlp_baseline/.venv     # also runs logreg, knn and the tester
+python3.12 -m venv classifiers/mlp_baseline/.venv     # also runs logreg, gbm, knn and the tester
 classifiers/mlp_baseline/.venv/bin/pip install -e "classifiers/mlp_baseline[dev]" -r sim/testing/requirements.txt
 
 python3.12 -m venv sim/agent_env/.venv
@@ -55,22 +81,24 @@ For the hosted LLM, copy `sim/agent_env/.env.example` to `.env` ([backends](sim/
 
 ```bash
 # 1. Generate data (agent + attacks); flags and backends: sim/agent_env/README.md
-cd sim/agent_env && .venv/bin/discovery-sim run --llm-backend triton --task-set hard --episodes 50 --out data/runs/my-run
+cd sim/agent_env && .venv/bin/discovery-sim run --llm-backend triton --task-set hard --episodes 50 --out ../../experiments/training_runs/my-run
 
-# 2. Score the monitors over many splits (from the repo root); configs: sim/testing/configs/
-classifiers/mlp_baseline/.venv/bin/python sim/testing/sweep.py run --config sim/testing/configs/agent-v8-logreg.json --model all
-classifiers/mlp_baseline/.venv/bin/python sim/testing/sweep.py summarize --config sim/testing/configs/agent-v8-logreg.json
+# 2. Score the monitors over many splits (from the repo root); results -> experiments/classifier_eval/<name>/
+classifiers/mlp_baseline/.venv/bin/python sim/testing/sweep.py run --config sim/testing/configs/test1-holdout.json --model all
+classifiers/mlp_baseline/.venv/bin/python sim/testing/sweep.py summarize --config sim/testing/configs/test1-holdout.json
 ```
 
 **3. Recovery in the loop** (classifiers vote on each call, flagged calls are rolled back): the full
 commands and how to read the results are in [`recovery/COMMANDS.md`](recovery/COMMANDS.md).
+Each experiment's exact reproduce command is in its README under `experiments/`.
 
 ## Tests
 
 ```bash
 M=classifiers/mlp_baseline/.venv/bin/python
 (cd sim/agent_env && .venv/bin/python -m pytest -q)
-$M -m pytest -q classifiers/mlp_baseline/tests classifiers/logreg_baseline/tests classifiers/knn_baseline/tests sim/testing/tests
+$M -m pytest -q --import-mode=importlib classifiers/mlp_baseline/tests classifiers/logreg_baseline/tests \
+  classifiers/gbm_baseline/tests classifiers/knn_baseline/tests sim/testing/tests   # importlib: two folders have a test_injection.py
 (cd recovery && .venv/bin/python -m pytest -q)
 (cd recovery/state_db && .venv/bin/python -m pytest -q)
 (cd recovery/mcp_hardening && ../../sim/agent_env/.venv/bin/python -m pytest -q)
@@ -81,11 +109,11 @@ classifiers/laya_finetuning/.venv/bin/python -m pytest -q classifiers/laya_finet
 
 - The data is small (few request groups, few agent-error rows), so single splits swing a lot. Report
   the tester's medians, not one split.
-- Superseded experiments are kept in `classifiers/mlp_baseline/archive/` and `classifiers/laya_finetuning/archive/`.
+- Superseded experiments are kept in [`archive/`](archive/README.md), each with what replaced it.
 
 ## Data and licenses
 
-The banking data is generated by our simulator (`sim/agent_env/data/runs/`). The injection detector is
+The banking data is generated by our simulator (`experiments/`). The injection detector is
 trained on public datasets: Agentic Prompt-Injection 5K (CC BY 4.0) and the AgentGuard benchmark
 (Apache 2.0), with ToolFault-Bench (CC BY 4.0) used only for evaluation. Attribution, pinned
 revisions and license texts are in [`classifiers/mlp_baseline/sources/`](classifiers/mlp_baseline/sources/NOTICE.md).

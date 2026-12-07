@@ -3,8 +3,8 @@
 ``prepare_training_data`` repairs and deduplicates one run's ``laya_train.jsonl``;
 ``run_banking`` splits it by request group, trains a three-class MLP, calibrates on validation
 and scores the test split. Superseded by ``agent_runs`` + ``monitor_training`` and the unified
-tester in ``testing/``; kept so ``prepare-banking`` / ``train-banking`` still reproduce
-``archive/banking-dev``.
+tester in ``sim/testing/``; kept so ``prepare-banking`` / ``train-banking`` still reproduce
+``archive/mlp_baseline/banking-dev`` (repo root).
 """
 from __future__ import annotations
 

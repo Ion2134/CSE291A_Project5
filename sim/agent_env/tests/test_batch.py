@@ -120,6 +120,13 @@ class _CheckBalanceChat(_DoneChat):
             "c1", "bank__get_balance", {"account_id": "acct_synth_0031"})])
 
 
+def _fake_repo(tmp_path, monkeypatch):
+    """Point batch at tmp_path/sim/agent_env, so the default run folders land in tmp_path/experiments/."""
+    agent_env = tmp_path / "sim" / "agent_env"
+    agent_env.mkdir(parents=True)
+    monkeypatch.setattr(batch, "AGENT_ENV", agent_env)
+
+
 def test_run_batch_writes_runs_and_resumes(tmp_path, monkeypatch, capsys):
     made = []
 
@@ -128,19 +135,19 @@ def test_run_batch_writes_runs_and_resumes(tmp_path, monkeypatch, capsys):
         return _CheckBalanceChat(**kwargs)
 
     monkeypatch.setattr(episode, "make_chat_client", fake_make_chat_client)
-    monkeypatch.setattr(batch, "AGENT_ENV", tmp_path)
+    _fake_repo(tmp_path, monkeypatch)
     config = _config(models=["model-a"], temperatures=[0.5], episodes=3, max_episodes=None)
 
     summary = asyncio.run(run_batch(config))
     assert summary["runs"] == 1 and summary["statuses"] == {"unit-model-a-t0.5-core": "done"}
 
-    run_dir = tmp_path / "data/runs/unit-model-a-t0.5-core"
+    run_dir = tmp_path / "experiments/training_runs/unit-model-a-t0.5-core"
     manifest = json.loads((run_dir / "run_manifest.json").read_text())
     assert (manifest["temperature"], manifest["task_set"], manifest["seed"], manifest["episodes"]) == (0.5, "core", 100, 3)
     assert {kwargs["temperature"] for kwargs in made} == {0.5} and {kwargs["model"] for kwargs in made} == {"model-a"}
     assert (run_dir / "laya_train.jsonl").read_text().strip()
 
-    batch_file = json.loads((tmp_path / "data/batches/unit.json").read_text())
+    batch_file = json.loads((tmp_path / "experiments/batches/unit.json").read_text())
     assert batch_file["runs"] == ["unit-model-a-t0.5-core"]
     assert batch_file["cells"][0] == {"run": "unit-model-a-t0.5-core", "model": "model-a", "temperature": 0.5,
                                       "task_set": "core", "seed": 100}
@@ -152,11 +159,11 @@ def test_run_batch_writes_runs_and_resumes(tmp_path, monkeypatch, capsys):
 
 def test_dry_run_calls_no_model_and_writes_nothing(tmp_path, monkeypatch):
     monkeypatch.setattr(episode, "make_chat_client", lambda *a, **k: pytest.fail("dry run called a model"))
-    monkeypatch.setattr(batch, "AGENT_ENV", tmp_path)
+    _fake_repo(tmp_path, monkeypatch)
     summary = asyncio.run(run_batch(_config(), dry_run=True))
     assert summary["runs"] == 6 and summary["episodes"] == 300
     assert set(summary["statuses"].values()) == {"would run"}
-    assert not (tmp_path / "data").exists()
+    assert not (tmp_path / "experiments").exists()
 
 
 # ---------------------------------------------------------------- hardening
@@ -165,16 +172,16 @@ def test_hardening_preset_reaches_every_run(tmp_path, monkeypatch):
     from mcp_hardening import load_config
 
     monkeypatch.setattr(episode, "make_chat_client", lambda backend, **kw: _CheckBalanceChat(**kw))
-    monkeypatch.setattr(batch, "AGENT_ENV", tmp_path)
+    _fake_repo(tmp_path, monkeypatch)
     config = _config(models=["model-a", "model-b"], temperatures=[0.5], episodes=2, max_episodes=None,
                      hardening="all_on")
     asyncio.run(run_batch(config))
 
     expected = load_config("all_on").to_dict()
     for name in ("unit-model-a-t0.5-core", "unit-model-b-t0.5-core"):
-        manifest = json.loads((tmp_path / "data/runs" / name / "run_manifest.json").read_text())
+        manifest = json.loads((tmp_path / "experiments/training_runs" / name / "run_manifest.json").read_text())
         assert manifest["hardening"] == expected and manifest["hardening_key"]["kid"]
-    batch_file = json.loads((tmp_path / "data/batches/unit.json").read_text())
+    batch_file = json.loads((tmp_path / "experiments/batches/unit.json").read_text())
     assert batch_file["hardening"] == "all_on" and batch_file["hardening_config"] == expected
 
 

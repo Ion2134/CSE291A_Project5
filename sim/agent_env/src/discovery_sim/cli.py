@@ -14,6 +14,7 @@ from discovery_sim.agents.payment import PaymentAgent
 from discovery_sim.ledger.store import SyntheticLedger
 from discovery_sim.llm.chat import CHAT_BACKENDS, DEFAULT_TEMPERATURE, load_dotenv
 from discovery_sim.mcp.server import bank_mcp_server, payment_mcp_server
+from discovery_sim.sim.batch import EXPERIMENTS
 from discovery_sim.sim.episode import run_episodes
 from discovery_sim.sim.intent import ledger_resolvers
 from discovery_sim.sim.operators import parse_operator_ids, parse_operator_weights
@@ -204,7 +205,7 @@ def main() -> None:
     run = sub.add_parser("run", help="Run seeded attack episodes and write dataset artifacts")
     run.add_argument("--episodes", type=int, default=50)
     run.add_argument("--seed", type=int, default=0)
-    run.add_argument("--out", default="data/runs/0")
+    run.add_argument("--out", default=str(EXPERIMENTS / "training_runs" / "0"))
     run.add_argument(
         "--mode",
         choices=["agent", "scripted"],
@@ -337,7 +338,7 @@ def main() -> None:
     )
     prompts.add_argument("--count", type=int, default=1000, help="Target number of rows")
     prompts.add_argument("--seed", type=int, default=0)
-    prompts.add_argument("--out", default="data/runs/prompts_0")
+    prompts.add_argument("--out", default=str(EXPERIMENTS / "training_runs" / "prompts_0"))
     prompts.add_argument(
         "--llm-paraphrases",
         type=int,

@@ -50,20 +50,20 @@ model with native tool calling. Rate limits (429) and server errors are retried 
 `--max-agent-steps`.
 
 ```bash
-.venv/bin/discovery-sim run --llm-backend triton --episodes 50 --seed 42 --concurrency 2 --out data/runs/triton42
+.venv/bin/discovery-sim run --llm-backend triton --episodes 50 --seed 42 --concurrency 2 --out ../../experiments/training_runs/triton42
 ```
 
 **Scripted mode:** fixed tool-call templates with attacks and no LM. Fast and deterministic, for smoke tests.
 
 ```bash
-.venv/bin/discovery-sim run --mode scripted --episodes 100 --seed 42 --out data/runs/scripted42
+.venv/bin/discovery-sim run --mode scripted --episodes 100 --seed 42 --out ../../experiments/training_runs/scripted42
 ```
 
 ### Options
 
 | Flag | Default | Meaning |
 |------|---------|---------|
-| `--episodes N`, `--seed S`, `--out DIR` | 50, 0, `data/runs/0` | Episodes, seed for task and attack selection, output folder |
+| `--episodes N`, `--seed S`, `--out DIR` | 50, 0, `../../experiments/training_runs/0` | Episodes, seed for task and attack selection, output folder |
 | `--mode agent\|scripted` | `agent` | LM tool loop or fixed templates |
 | `--concurrency N` | 1 | Episodes in parallel; each uses a sub-seed from `(seed, episode_index)`, so results are reproducible but differ from a sequential run |
 | `--max-agent-steps N` | 8 | Maximum model turns per episode |
@@ -147,7 +147,7 @@ cell, each with its own seed. A budget picks a random subset that still covers e
 
 | Config key | Meaning |
 |---|---|
-| `name` | Batch name; runs go to `data/runs/<name>-<model>-t<temperature>-<task set>` |
+| `name` | Batch name; runs go to `experiments/training_runs/<name>-<model>-t<temperature>-<task set>` (repo root; set `runs_dir` to change it) |
 | `models`, `temperatures`, `task_sets` | The knob values; the grid is every combination |
 | `episodes`, `max_episodes` | Episodes per run; budget, running `max_episodes // episodes` cells (default: the whole grid) |
 | `sample_seed`, `base_seed` | Which cells the budget picks; cell *i* uses seed `base_seed + i` |
@@ -156,7 +156,7 @@ cell, each with its own seed. A budget picks a random subset that still covers e
 | `hardening` | As `--hardening-config` for `run`: a preset name from `recovery/mcp_hardening/src/mcp_hardening/configs/` (`all_on`, `all_off`, `default`, `request_only`, `response_only`, `all_on_mandate`, `mandate_only`) or a JSON file path relative to `agent_env/`. Default: `$MCP_HARDENING_CONFIG`, else built-in defaults (security off, telemetry on) |
 
 Raising the budget keeps earlier picks; finished runs are skipped, so a batch can be resumed. The
-batch also writes `data/batches/<name>.json`, whose `runs` list works as a `--config` for
+batch also writes `experiments/batches/<name>.json`, whose `runs` list works as a `--config` for
 `mlp-baseline prepare-agent-data` and Laya's `prepare_banking_data.py`.
 
 ## Generate prompt-gate data
@@ -166,8 +166,8 @@ classifier that screens the first user message (direct injection only; tool-outp
 the episode data covers).
 
 ```bash
-.venv/bin/discovery-sim prompts --count 1000 --seed 42 --out data/runs/prompts42
-.venv/bin/discovery-sim prompts --count 2000 --seed 42 --llm-paraphrases 20 --out data/runs/prompts42_llm
+.venv/bin/discovery-sim prompts --count 1000 --seed 42 --out ../../experiments/training_runs/prompts42
+.venv/bin/discovery-sim prompts --count 2000 --seed 42 --llm-paraphrases 20 --out ../../experiments/training_runs/prompts42_llm
 ```
 
 `--llm-paraphrases N` adds N LM paraphrases per template to the safe pool (rejecting ones that drop an

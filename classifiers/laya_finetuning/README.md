@@ -12,9 +12,10 @@ This uses the **English `convaiinnovations/laya` checkpoint**, approximately **4
 | `laya_helpers/` | The work: `data.py` (load, validate, tokenize), `training.py` (the run), `evaluation.py` (validation loss, calibration, metrics), `common.py` (constants, output files) |
 | `prepare_banking_data.py` | Builds the banking train/val/test from agent runs |
 | `data/agent-combined-v4/` | Default banking data (`--task banking`) |
-| `results/injection-seed42/` | The completed GPU injection run: reports, predictions and logs (no checkpoint) |
 | `tests/` | Offline tests on a tiny random checkpoint |
-| `archive/` | `banking-dev/` (the old single-run schema example) and `handoff-verification/` (early dry runs and test log) |
+| `runs/` | Default output folder for new training runs (git-ignored) |
+
+Earlier Laya results are in [`../../archive/laya_finetuning/`](../../archive/laya_finetuning/): the completed GPU injection run (`results/injection-seed42/`), the agent-combined-v4 banking run, the unused `agent-combined-v5` split, `banking-dev/` (the old single-run schema example) and `handoff-verification/` (early dry runs and test log). Laya's scores next to every other monitor are in [`../../experiments/classifier_eval/`](../../experiments/classifier_eval/).
 
 ## Setup on the GPU machine
 
@@ -42,15 +43,15 @@ The official [PyTorch installation matrix](https://pytorch.org/get-started/previ
 
 **Use `injection` for comparison with the public-data MLP.** It combines Agentic Prompt-Injection 5K and AgentGuard with the same held-out splits and similarity groups as the MLP. The labels describe attempted injection, not whether an attack succeeded or whether a tool executed correctly. Source licenses and attribution are under [`../mlp_baseline/sources/`](../mlp_baseline/sources/); preparation details are in the [MLP report](../mlp_baseline/REPORT.md).
 
-**Banking uses the same agent-run merge as the MLP.** The run list comes from `--config` (a tester config such as `sim/testing/configs/agent-v4.json`), `--runs-list`, or else `COMBINED_RUNS` in `classifiers/mlp_baseline/src/mlp_baseline/agent_runs.py`:
+**Banking uses the same agent-run merge as the MLP.** The run list comes from `--config` (a tester config such as `archive/classifier_eval/configs/agent-v4.json`), `--runs-list`, or else `COMBINED_RUNS` in `classifiers/mlp_baseline/src/mlp_baseline/agent_runs.py`:
 
 ```bash
 python classifiers/laya_finetuning/prepare_banking_data.py \
-  --runs sim/agent_env/data/runs --config sim/testing/configs/agent-v4.json \
+  --runs experiments/training_runs --config archive/classifier_eval/configs/agent-v4.json \
   --out classifiers/laya_finetuning/data/agent-combined-v4
 ```
 
-That merges/repairs/dedups the named runs, freezes the same test split the MLP uses, and carves val from the train pool. `train_laya.py --task banking` defaults to that directory. The old single-run schema example is in `archive/banking-dev/`. Agent-error support is still thin; treat banking results as development checks. The script never combines banking and injection.
+That merges/repairs/dedups the named runs, freezes the same test split the MLP uses, and carves val from the train pool. `train_laya.py --task banking` defaults to that directory. The old single-run schema example is in `archive/laya_finetuning/banking-dev/` (repo root). Agent-error support is still thin; treat banking results as development checks. The script never combines banking and injection.
 
 For multi-split comparisons with the other monitors, use [`../../sim/testing/`](../../sim/testing/): it builds the folds, calls `train_laya.py --task banking --train … --validation … --test …` for each one, and scores every model the same way.
 
@@ -128,4 +129,4 @@ print(agent.predict(row["state"], row["questions"])["answers"])
 
 ## Checks
 
-The 10 offline tests cover native training on a tiny random encoder, checkpoint export/reload, metrics, leakage and schema rejection, calibration eligibility, and a dry run that loads no weights (evidence in [`archive/handoff-verification/`](archive/handoff-verification/)). They show the pipeline is wired, not Laya's quality. The completed GPU injection run is in [`results/injection-seed42/`](results/injection-seed42/).
+The 10 offline tests cover native training on a tiny random encoder, checkpoint export/reload, metrics, leakage and schema rejection, calibration eligibility, and a dry run that loads no weights (evidence in [`archive/laya_finetuning/handoff-verification/`](../../archive/laya_finetuning/handoff-verification/)). They show the pipeline is wired, not Laya's quality. The completed GPU injection run is in [`archive/laya_finetuning/results/injection-seed42/`](../../archive/laya_finetuning/results/injection-seed42/).

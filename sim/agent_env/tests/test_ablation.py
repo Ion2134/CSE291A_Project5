@@ -27,13 +27,13 @@ def load_script(name: str):
 ablation = load_script("run_ablation")
 analysis = load_script("analyze_ablation")
 
-RUNS_DIR = Path(__file__).resolve().parents[1] / "data" / "runs"
+RUNS_DIR = Path(__file__).resolve().parents[3] / "experiments" / "training_runs"
 SOME_RUNS = ("agent42", "triton42")  # two small runs, enough to train a classifier
 
 
 @pytest.fixture
 def runs_dir(tmp_path):
-    """A runs folder holding two real runs (symlinked), standing in for data/runs."""
+    """A runs folder holding two real runs (symlinked), standing in for experiments/training_runs."""
     folder = tmp_path / "runs"
     folder.mkdir()
     for name in SOME_RUNS:

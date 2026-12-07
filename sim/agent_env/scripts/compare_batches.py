@@ -20,10 +20,11 @@ from pathlib import Path
 from analyze_ablation import per, percent, run_counts
 
 AGENT_ENV = Path(__file__).resolve().parents[1]
+EXPERIMENTS = AGENT_ENV.parents[1] / "experiments"   # repo-root experiments/
 
 
 def cells(batches_dir: Path, name: str) -> dict[tuple, str]:
-    """(model, temperature, task set) -> run name, from the batch record data/batches/<name>.json."""
+    """(model, temperature, task set) -> run name, from the batch record experiments/batches/<name>.json."""
     record = json.loads((batches_dir / f"{name}.json").read_text())
     return {(c["model"], c["temperature"], c["task_set"]): c["run"] for c in record["cells"]}
 
@@ -80,8 +81,8 @@ def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--before", default="test1", help="the undefended batch")
     parser.add_argument("--after", default="test1-defended", help="the same grid with defenses on")
-    parser.add_argument("--runs-dir", default=str(AGENT_ENV / "data" / "tests" / "non_ablation"))
-    parser.add_argument("--batches-dir", default=str(AGENT_ENV / "data" / "batches"))
+    parser.add_argument("--runs-dir", default=str(EXPERIMENTS / "defended_vs_undefended"))
+    parser.add_argument("--batches-dir", default=str(EXPERIMENTS / "batches"))
     args = parser.parse_args(argv)
     text = report(Path(args.runs_dir), Path(args.batches_dir), args.before, args.after)
     print(text, end="")

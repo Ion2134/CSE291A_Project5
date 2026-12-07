@@ -1,10 +1,10 @@
 """Tables for an ablation run with run_ablation.py: one per sub-ablation and one per final pair.
 
-    .venv/bin/python scripts/analyze_ablation.py                     # data/tests/ablation/ablation1
+    .venv/bin/python scripts/analyze_ablation.py                     # experiments/ablation/ablation1
     .venv/bin/python scripts/analyze_ablation.py --name my-ablation
 
 Reads the finished runs only (unfinished rows are skipped), prints the tables and saves them to
-data/tests/ablation/<name>/report.md. Rerun it any time: it never runs or changes anything.
+experiments/ablation/<name>/report.md. Rerun it any time: it never runs or changes anything.
 
 Per config and task set: how many attacked episodes still ended correct and how many ended silently wrong;
 summed over task sets: errors caught (hardening refused the call or its output, or recovery rolled it back),
