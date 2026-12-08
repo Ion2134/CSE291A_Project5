@@ -11,10 +11,9 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import seaborn as sns
-from matplotlib.colors import to_rgb
 from matplotlib.patches import Patch
 
-from common import EXPERIMENTS, GRAY, save
+from common import EXPERIMENTS, GRAY, fade, save
 
 SUMMARY = EXPERIMENTS / "classifier_eval" / "test1-holdout" / "summary"
 MODELS = ["rules", "rules_plus", "knn", "mlp", "stacking", "gbm_checks", "gbm_memory",
@@ -23,11 +22,6 @@ COLORS = dict(zip(MODELS, sns.color_palette("tab10")))   # one color per model
 BARS = {"cause_macro_f1": ("Cause macro-F1", 0.0),   # metric: (legend label, how much to fade toward white)
         "error_auroc": ("Error AUROC", 0.55)}
 BAR_HEIGHT = 0.4
-
-
-def fade(color, amount):
-    """Mix a color with white (amount 0 = unchanged, 1 = white)."""
-    return tuple(c + (1 - c) * amount for c in to_rgb(color))
 
 LABEL_OFFSETS = {"mlp": (5, -11), "gbm_memory": (5, -11)}   # nudge labels that overlap (points)
 

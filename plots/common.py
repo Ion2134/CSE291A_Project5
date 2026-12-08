@@ -9,6 +9,7 @@ from collections import Counter
 from pathlib import Path
 
 import matplotlib.pyplot as plt
+from matplotlib.colors import to_rgb
 import pandas as pd
 import seaborn as sns
 
@@ -50,6 +51,11 @@ MODEL_COLORS = {                                # one color per agent model, by 
 }
 
 sns.set_theme(style="whitegrid", palette="tab10", font_scale=1.0)
+
+
+def fade(color, amount: float) -> tuple:
+    """Mix a color with white (amount 0 = unchanged, 1 = white)."""
+    return tuple(c + (1 - c) * amount for c in to_rgb(color))
 
 
 def save(fig, name: str) -> None:
