@@ -9,6 +9,34 @@ injects attacks into some calls. A **monitor** reads one tool call at a time and
 We generate labeled data with the simulator, train and compare monitors on the same
 cross-validation splits, and use them in the loop to roll bad calls back while the agent runs.
 
+## How one tool call flows through the defenses
+
+Every tool call passes through three defense layers. Red boxes are where the simulator attacks (one hop per
+episode). Details: [hardening checks](recovery/mcp_hardening/README.md),
+[monitors](recovery/README.md#the-classifiers-recovery_classifierspy),
+[rollback rules](recovery/README.md#the-flow-of-one-tool-call).
+
+```mermaid
+flowchart LR
+    LM["Agent LM<br/>plans a tool call"] --> A2A["A2A transport"]
+    A2A --> H1["Hardening:<br/>request checks"]
+    H1 --> TOOL["MCP tool<br/>runs"]
+    TOOL --> H2["Hardening:<br/>response check"]
+    H2 --> MON["Monitor<br/>votes on the call"]
+    MON --> REC["Recovery<br/>keep or roll back"]
+    REC --> LM
+
+    H1 -. "block" .-> LM
+
+    ATK1["LM attack"]:::attack -.-> LM
+    ATK2["A2A attack"]:::attack -.-> A2A
+    ATK3["MCP attack"]:::attack -.-> TOOL
+
+    classDef attack fill:#fbd5d5,stroke:#b42318,stroke-dasharray:4 3
+    classDef defense fill:#e1ecfd,stroke:#1f5fbf
+    class H1,H2,MON,REC defense
+```
+
 ## Repository map
 
 ```
